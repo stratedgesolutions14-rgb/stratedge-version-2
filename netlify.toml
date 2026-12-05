@@ -1,0 +1,8 @@
+# Netlify detects Next.js and runs it with its Next.js runtime, which handles the
+# static pages, redirects/rewrites from next.config.ts, image optimization and /api/contact.
+[build]
+  command = "pnpm build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
