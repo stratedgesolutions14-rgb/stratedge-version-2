@@ -36,6 +36,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# reference copy of the old site (separate repo, read-only)
+/stratedgesolutions/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

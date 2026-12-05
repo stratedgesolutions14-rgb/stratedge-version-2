@@ -24,6 +24,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Reference copy of the old site: never lint it.
+    "stratedgesolutions/**",
   ]),
 ]);
 

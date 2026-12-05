@@ -1,0 +1,39 @@
+{
+  "items": [
+    {
+      "id": "6ab76f1174dda281e57c50ac",
+      "companyName": "Praba Tech Fab",
+      "liveUrl": "https://praba-tech-fab.vercel.app/",
+      "imageUrl": "https://res.cloudinary.com/dmiye7kva/image/upload/v1790406398/stratedge-blog/zhdm3foz6mwnaihjikjs.png",
+      "imageAlt": "Praba Tech Fab"
+    },
+    {
+      "id": "6ab76e1a14607bac686f7016",
+      "companyName": "Sri Dharma Sastha",
+      "liveUrl": "https://www.sridharmasasthasevasamithitrust.in/",
+      "imageUrl": "https://res.cloudinary.com/dmiye7kva/image/upload/v1790406018/stratedge-blog/ce2iab2yhtgdymths8az.png",
+      "imageAlt": "Sri Dharma Sastha"
+    },
+    {
+      "id": "6ab76b209a0e5780a1a998e6",
+      "companyName": "DM Construction",
+      "liveUrl": "https://dmconstructionpvtltd.in/",
+      "imageUrl": "https://res.cloudinary.com/dmiye7kva/image/upload/v1790405403/stratedge-blog/fslueopgcbnhgoqxouax.png",
+      "imageAlt": "DM Construction"
+    },
+    {
+      "id": "6a1485060d269dd726f309e4",
+      "companyName": "Fifth Fade",
+      "liveUrl": "https://fifthfade.in/",
+      "imageUrl": "https://res.cloudinary.com/dmiye7kva/image/upload/v1779729667/stratedge-blog/io9dwdsthpeslankhf8d.png",
+      "imageAlt": "Fifth Fade"
+    },
+    {
+      "id": "69f70aed0e913e280dac76f7",
+      "companyName": "Branding Bachelors",
+      "liveUrl": "https://www.brandingbachelors.in/",
+      "imageUrl": "https://res.cloudinary.com/dmiye7kva/image/upload/v1779729716/stratedge-blog/ermi1kuy6rc8o3eu2spv.png",
+      "imageAlt": "brandingbachelors"
+    }
+  ]
+}

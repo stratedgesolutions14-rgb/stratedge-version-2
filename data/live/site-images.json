@@ -1,0 +1,26 @@
+{
+  "map": {
+    "homeHeroBanner": {
+      "label": "Home Hero Banner",
+      "imageUrl": "https://res.cloudinary.com/dmiye7kva/image/upload/v1779542650/stratedge-blog/oazzkrmqqqcpvqcswkdy.png",
+      "imagePublicId": "stratedge-blog/oazzkrmqqqcpvqcswkdy",
+      "imageAlt": "Business growth hero"
+    },
+    "aboutCompany": {
+      "label": "About Company Image",
+      "imageUrl": "/images/about/about.jpg",
+      "imageAlt": "StratEdge team collaborating on digital marketing strategy"
+    },
+    "homeWhyChoose": {
+      "label": "Home Why Choose Image",
+      "imageUrl": "https://res.cloudinary.com/dmiye7kva/image/upload/v1777999417/stratedge-blog/bbkpqqwgmwzodzobrr08.jpg",
+      "imagePublicId": "stratedge-blog/bbkpqqwgmwzodzobrr08",
+      "imageAlt": "Why choose us"
+    },
+    "homeFaq": {
+      "label": "Home FAQ Image",
+      "imageUrl": "/images/home/faq/faq.webp",
+      "imageAlt": "Frequently asked questions"
+    }
+  }
+}
