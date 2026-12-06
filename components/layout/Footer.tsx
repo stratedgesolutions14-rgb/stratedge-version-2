@@ -18,7 +18,7 @@ export function Footer() {
       <div className="mx-auto w-full max-w-[1320px] xl:max-w-[1180px] 2xl:max-w-[1120px] px-4 py-14">
         <div className="grid gap-10 md:grid-cols-3">
           <div>
-            <Image src="/images/white_logo.png" alt="StratEdge" width={180} height={48} className="h-auto w-auto" loading="lazy" />
+            <Image src="/images/white_logo.png" alt="StratEdge" width={180} height={48} className="h-auto w-[180px]" loading="lazy" />
             <p
               className="mt-4 max-w-[340px] text-[16px] leading-8 text-white/65"
               style={{ fontFamily: "var(--secondary-font), sans-serif" }}
