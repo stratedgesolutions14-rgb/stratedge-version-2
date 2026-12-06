@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Item, SceneKind } from "@/types/servicePage.types";
 import { brandOf, brandSvg } from "@/app/services/_services/brandLogos.service";
 import { benefitIcon, industryIcon, serviceIcon, stepIcon, tierIcon, whyIcon } from "@/app/services/_services/icons.service";
-import { useReducedMotion } from "@/app/services/_hooks/useReducedMotion";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 const hues = ["#fb315c", "#c78cfa", "#38d6ff", "#ffc857", "#ff7a3d", "#7ef0a6", "#2f7cf6", "#e86bd0"];
 const css = (o: Record<string, string | number>) => o as React.CSSProperties;
@@ -63,7 +63,7 @@ export function PanelWall({ items }: { items: Item[] }) {
   const [cycle, setCycle] = useState(0);
   const paused = useRef(false);
   const wall = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const n = items.length;
 
   useEffect(() => {
@@ -219,7 +219,7 @@ export function CubeRoll({ items }: { items: Item[] }) {
   const [auto, setAuto] = useState(-1);
   const [pinned, setPinned] = useState<number | null>(null);
   const box = useRef<HTMLUListElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
 
   useEffect(() => {
     if (reduce) return;
@@ -299,7 +299,7 @@ export function PlatformOrbit({ items }: { items: Item[] }) {
   const [active, setActive] = useState(0);
   const [turn, setTurn] = useState(0);
   const paused = useRef(false);
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const n = items.length;
 
   useEffect(() => {
@@ -368,7 +368,7 @@ export function PlatformOrbit({ items }: { items: Item[] }) {
 export function FlipDuo({ groups }: { groups: { label?: string; items: Item[] }[] }) {
   const [side, setSide] = useState(0);
   const paused = useRef(false);
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   useEffect(() => {
     if (reduce) return;
     const id = window.setInterval(() => {
@@ -417,7 +417,7 @@ export function Coverflow({ items }: { items: Item[] }) {
   const [cur, setCur] = useState(0);
   const n = items.length;
   const paused = useRef(false);
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const start = useRef<number | null>(null);
   useEffect(() => {
     if (reduce) return;

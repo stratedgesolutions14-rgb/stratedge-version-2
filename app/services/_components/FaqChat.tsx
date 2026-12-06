@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, MessageCircleQuestion, Search, Sparkles, X } from "lucide-react";
 import type { Faq } from "@/types/servicePage.types";
-import { useReducedMotion } from "@/app/services/_hooks/useReducedMotion";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 
 /** Wraps every occurrence of the search words in <mark>. */
@@ -34,7 +34,7 @@ export function FaqChat({ items, cta, name }: { items: Faq[]; cta: string; name:
   const [thinking, setThinking] = useState(false);
   const log = useRef<HTMLDivElement>(null);
   const nextId = useRef(1);
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
 
   const last = thread[thread.length - 1];
   const lastAnswer = items[last.i].a;

@@ -4,40 +4,19 @@ import { useState } from "react";
 import type { CSSProperties, FormEvent } from "react";
 import { Check, Send } from "lucide-react";
 import { contactFormSchema } from "@/lib/contactForm.schema";
+import {
+  EMPTY_CONTACT_FORM,
+  getContactBlank,
+  getFieldErrors,
+} from "@/app/contact/_services/contactForm.service";
+import type {
+  ContactBlankName,
+  ContactFieldName,
+  ContactFormErrors,
+} from "@/app/contact/_types/contact.types";
 import type { ContactFormInput } from "@/types/contact.types";
 
-type ContactFormValues = ContactFormInput;
-type ContactFormErrors = Partial<Record<keyof ContactFormValues, string>>;
-
-const EMPTY: ContactFormValues = { name: "", email: "", phone: "", subject: "", message: "" };
-
-type FieldName = keyof ContactFormValues;
-
-/** How each blank is described to assistive tech and hinted at on screen. */
-const BLANKS: Record<Exclude<FieldName, "message">, {
-  label: string;
-  placeholder: string;
-  type?: string;
-  autoComplete?: string;
-}> = {
-  name: { label: "Your name", placeholder: "your name", autoComplete: "name" },
-  subject: { label: "Subject", placeholder: "a website, SEO…" },
-  email: { label: "Your email", placeholder: "you@email.com", type: "email", autoComplete: "email" },
-  phone: { label: "Your phone", placeholder: "your phone", type: "tel", autoComplete: "tel" },
-};
-
-const FIELD_COUNT = Object.keys(EMPTY).length;
-
-function mapZodIssuesToErrors(issues: { path: PropertyKey[]; message: string }[]) {
-  const nextErrors: ContactFormErrors = {};
-  for (const issue of issues) {
-    const field = issue.path[0];
-    if (typeof field === "string" && !(field in nextErrors)) {
-      nextErrors[field as keyof ContactFormValues] = issue.message;
-    }
-  }
-  return nextErrors;
-}
+const FIELD_COUNT = Object.keys(EMPTY_CONTACT_FORM).length;
 
 type ContactSectionProps = {
   /** Our services, offered as one-tap subjects. */
@@ -53,12 +32,12 @@ export function ContactSection({ topics }: ContactSectionProps) {
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [formValues, setFormValues] = useState<ContactFormValues>(EMPTY);
+  const [formValues, setFormValues] = useState<ContactFormInput>(EMPTY_CONTACT_FORM);
   const [errors, setErrors] = useState<ContactFormErrors>({});
 
   const filled = Object.values(formValues).filter((value) => value.trim()).length;
 
-  function setFieldValue(field: FieldName, value: string) {
+  function setFieldValue(field: ContactFieldName, value: string) {
     setFormValues((prev) => ({ ...prev, [field]: value }));
     setErrors((prev) => {
       if (!prev[field]) return prev;
@@ -72,7 +51,7 @@ export function ContactSection({ topics }: ContactSectionProps) {
     event.preventDefault();
     const parsed = contactFormSchema.safeParse(formValues);
     if (!parsed.success) {
-      setErrors(mapZodIssuesToErrors(parsed.error.issues));
+      setErrors(getFieldErrors(parsed.error.issues));
       setSubmitError(null);
       return;
     }
@@ -87,13 +66,13 @@ export function ContactSection({ topics }: ContactSectionProps) {
       });
       const data = (await res.json().catch(() => ({}))) as {
         error?: string;
-        fieldErrors?: Partial<Record<keyof ContactFormValues, string[]>>;
+        fieldErrors?: Partial<Record<keyof ContactFormInput, string[]>>;
       };
       if (!res.ok) {
         if (data.fieldErrors) {
           const serverErrors: ContactFormErrors = {};
           for (const [key, messages] of Object.entries(data.fieldErrors) as Array<
-            [keyof ContactFormValues, string[] | undefined]
+            [keyof ContactFormInput, string[] | undefined]
           >) {
             if (messages?.[0]) serverErrors[key] = messages[0];
           }
@@ -102,7 +81,7 @@ export function ContactSection({ topics }: ContactSectionProps) {
         setSubmitError(data.error || "Failed to send your message.");
         return;
       }
-      setFormValues(EMPTY);
+      setFormValues(EMPTY_CONTACT_FORM);
       setSubmitted(true);
     } catch {
       setSubmitError("Could not send your message. Please try again.");
@@ -112,8 +91,8 @@ export function ContactSection({ topics }: ContactSectionProps) {
   }
 
   /** An inline blank in the letter. */
-  const blank = (name: Exclude<FieldName, "message">) => {
-    const field = BLANKS[name];
+  const blank = (name: ContactBlankName) => {
+    const field = getContactBlank(name);
     const id = `contact-${name}`;
     return (
       <span className="ct-blank">
@@ -138,7 +117,7 @@ export function ContactSection({ topics }: ContactSectionProps) {
   };
 
   /** The errors for one line of the letter, under it. */
-  const errorsFor = (names: FieldName[]) => {
+  const errorsFor = (names: ContactFieldName[]) => {
     const messages = names.filter((name) => errors[name]);
     if (!messages.length) return null;
     return (

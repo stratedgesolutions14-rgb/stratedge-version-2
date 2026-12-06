@@ -20,7 +20,7 @@ import type { Faq, Item } from "@/types/servicePage.types";
 import { industryIcon, serviceIcon, tierIcon } from "@/app/services/_services/icons.service";
 import { IndustryApp } from "@/app/services/_components/IndustryApps";
 import type { DemoIndustry } from "@/app/services/_types/industry.types";
-import { useReducedMotion } from "@/app/services/_hooks/useReducedMotion";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 type Tab = "home" | "apps" | "process" | "pricing" | "assist";
 
@@ -54,7 +54,7 @@ export function PhoneDemo({ services, steps, pricing, faq, benefits, industries,
   const screenRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const pausedUntil = useRef(0);
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const I = industries[ind];
   const accent = indHues[ind % indHues.length];
 

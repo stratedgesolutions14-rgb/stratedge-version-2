@@ -21,7 +21,7 @@ import {
 import type { Faq, Item } from "@/types/servicePage.types";
 import { industryIcon } from "@/app/services/_services/icons.service";
 import type { ErpIndustry } from "@/app/services/_types/industry.types";
-import { useReducedMotion } from "@/app/services/_hooks/useReducedMotion";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 const modIcons: LucideIcon[] = [Landmark, Boxes, TrendingUp, ShoppingCart, Factory, UserCog, ClipboardList, BarChart3];
 const hues = ["#fb315c", "#38d6ff", "#ffc857", "#c78cfa", "#ff7a3d", "#2fbf71", "#9744a6", "#2f7cf6"];
@@ -55,7 +55,7 @@ export function ErpDemo({ modules, industries, benefits, flow, faq, name }: Prop
   const [typed, setTyped] = useState(0);
   const pausedUntil = useRef(0);
   const box = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const I = industries[ind];
   const accent = indHues[ind % indHues.length];
   const answer = faq[qi].a;
