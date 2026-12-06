@@ -1,19 +1,36 @@
-import { HeroSection } from "@/app/(home)/_components/HeroSection";
-import { ClientsSection } from "@/components/sections/ClientsSection";
-import { ServicesSection } from "@/components/sections/ServicesSection";
-import { AboutCompanySection } from "@/components/sections/AboutCompanySection";
-import { WhyChooseSection } from "@/app/(home)/_components/WhyChooseSection";
-import { FaqSection } from "@/app/(home)/_components/FaqSection";
+import { ClientCarousel } from "@/app/(home)/_components/ClientCarousel";
+import { ClosingCta } from "@/app/(home)/_components/ClosingCta";
+import { EdgeHero } from "@/app/(home)/_components/EdgeHero";
+import { RevealObserver } from "@/app/(home)/_components/RevealObserver";
+import { ServiceShowcase } from "@/app/(home)/_components/ServiceShowcase";
+import {
+  getClientShowcase,
+  getClosingCta,
+  getHeroSlides,
+  getHomeIntro,
+  getServiceLanes,
+} from "@/app/(home)/_services/home.service";
+import "@/app/(home)/_styles/tokens.css";
+import "@/app/(home)/_styles/home.css";
+import "@/app/(home)/_styles/edge-hero.css";
+import "@/app/(home)/_styles/services.css";
+import "@/app/(home)/_styles/clients.css";
+import "@/app/(home)/_styles/closing.css";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [slides, lanes, clients] = await Promise.all([
+    getHeroSlides(),
+    getServiceLanes(),
+    getClientShowcase(),
+  ]);
+
   return (
-    <>
-      <HeroSection />
-      <ClientsSection />
-      <ServicesSection className="py-10 bg-white" />
-      <AboutCompanySection primaryCtaHref="/about" primaryCtaLabel="View More About Us" sectionClassName="bg-[var(--clients-section-bg)]" />
-      <WhyChooseSection />
-      <FaqSection />
-    </>
+    <div className="home">
+      <EdgeHero intro={getHomeIntro()} slides={slides} />
+      <ServiceShowcase lanes={lanes} />
+      <ClientCarousel clients={clients} />
+      <ClosingCta content={getClosingCta()} />
+      <RevealObserver />
+    </div>
   );
 }

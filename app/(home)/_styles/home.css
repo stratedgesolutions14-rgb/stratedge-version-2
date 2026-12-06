@@ -1,0 +1,101 @@
+/*
+ * Home page styles. Everything is scoped to `.home` so no other page changes.
+ * Only `transform` and `opacity` are animated; colour changes are instant.
+ */
+
+/* ---------- Base ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.home) {
+    scroll-behavior: smooth;
+  }
+}
+
+.home {
+  color: var(--home-ink);
+  font-family: var(--home-font-body);
+}
+
+.home :focus-visible {
+  outline: 3px solid var(--home-focus);
+  outline-offset: 3px;
+}
+
+.home-container {
+  width: min(100% - 2rem, 1180px);
+  margin-inline: auto;
+}
+
+/* ---------- Buttons ---------- */
+
+.home-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  border-radius: 999px;
+  font-family: var(--home-font-display);
+  font-size: 0.975rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  transition: transform 200ms var(--home-ease-out);
+}
+
+/* The hover shadow lives on a pseudo-element so only its opacity animates. */
+.home-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 12px 28px rgb(42 18 56 / 0.28);
+  opacity: 0;
+  transition: opacity 200ms ease;
+  pointer-events: none;
+}
+
+.home-btn:hover {
+  transform: translateY(-2px);
+}
+
+.home-btn:hover::after {
+  opacity: 1;
+}
+
+.home-btn:active {
+  transform: translateY(0);
+}
+
+/* ---------- Motion: hero entrance and scroll reveals ---------- */
+
+/* Hidden only once the observer is running (see useRevealOnScroll). */
+.home-reveal-ready .home [data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity var(--home-reveal-ms) ease,
+    transform var(--home-reveal-ms) var(--home-ease-out);
+}
+
+.home-reveal-ready .home [data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .home *,
+  .home *::before,
+  .home *::after {
+    transition-duration: 1ms !important;
+  }
+
+  .home-btn:hover,
+  .cl__button:hover,
+  .svc__item:hover {
+    transform: none;
+  }
+}

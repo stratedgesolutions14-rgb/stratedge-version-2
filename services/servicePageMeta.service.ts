@@ -1,5 +1,5 @@
 import serviceMetaData from "@/data/live/service-page-meta.json";
-import type { ServicePageMetaSlug, ServicePageMetaEntry } from "@/app/services/_types/servicePageMeta.types";
+import type { ServicePageMetaSlug, ServicePageMetaEntry } from "@/types/servicePageMeta.types";
 
 /**
  * The original built-in titles and descriptions of each service page. The live site

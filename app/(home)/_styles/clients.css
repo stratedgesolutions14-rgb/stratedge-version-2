@@ -1,0 +1,277 @@
+/*
+ * Client cover flow. Each card is placed from two numbers set inline:
+ * --k, its position relative to the front card (negative = left), and
+ * --d, the distance (|k|). Only `transform` and `opacity` animate.
+ */
+
+.cl {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: clamp(4rem, 9vw, 7rem);
+  background: var(--home-mist);
+}
+
+/* A soft, slowly turning glow of the brand colours behind the front card. */
+.cl__halo {
+  position: absolute;
+  z-index: -1;
+  top: 58%;
+  left: 50%;
+  width: 46rem;
+  aspect-ratio: 1;
+  margin: -23rem 0 0 -23rem;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgb(251 7 30 / 0.2),
+    rgb(139 63 149 / 0.22),
+    rgb(232 79 120 / 0.18),
+    rgb(251 7 30 / 0.2)
+  );
+  filter: blur(70px);
+  pointer-events: none;
+}
+
+.cl__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.cl__title {
+  font-family: var(--home-font-display);
+  font-size: clamp(2.25rem, 1.5rem + 2.6vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.cl__button {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid rgb(35 21 48 / 0.16);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--home-ink);
+  cursor: pointer;
+  transition: transform 200ms var(--home-ease-out);
+}
+
+.cl__button:hover {
+  transform: translateY(-2px);
+}
+
+.cl__button svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+/* ---------- The ring ---------- */
+
+.cl__stage {
+  /* Cards sit almost side by side, so every logo stays clear. */
+  --card-w: clamp(10.5rem, 15vw, 14.5rem);
+  --step: calc(var(--card-w) * 0.94);
+  --logo-h: calc(var(--card-w) * 0.62);
+  position: relative;
+  height: calc(var(--card-w) + 5.5rem);
+  perspective: 1400px;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+}
+
+.cl__stage:active {
+  cursor: grabbing;
+}
+
+.cl__ring {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.cl__card {
+  position: absolute;
+  z-index: calc(10 - var(--d));
+  top: 0.5rem;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  width: var(--card-w);
+  /* Fully visible up to two places out, fading at three, hidden beyond. */
+  opacity: calc(1 - max(0, var(--d) - 2) * 0.55);
+  transform: translateX(-50%) translateX(calc(var(--k) * var(--step)))
+    translateZ(calc(var(--d) * -4.5rem)) rotateY(calc(clamp(-2, var(--k), 2) * -18deg));
+  transition:
+    transform 800ms var(--home-ease-out),
+    opacity 500ms ease;
+  cursor: pointer;
+}
+
+.cl__card[data-front="true"] {
+  cursor: default;
+}
+
+.cl__card[data-far="true"] {
+  pointer-events: none;
+}
+
+.cl__figure {
+  display: grid;
+  gap: 0.9rem;
+  width: 100%;
+  padding: 1.4rem 1.2rem 1.3rem;
+  border: 2px solid transparent;
+  border-radius: 24px;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(var(--home-line), var(--home-line)) border-box;
+  box-shadow: 0 30px 60px -30px rgb(42 18 56 / 0.35);
+}
+
+/* The front card gets the brand gradient as its border. */
+.cl__card[data-front="true"] .cl__figure {
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    var(--home-brand-gradient) border-box;
+  box-shadow: 0 40px 80px -30px rgb(139 63 149 / 0.55);
+}
+
+.cl__logo {
+  display: grid;
+  place-items: center;
+  height: var(--logo-h);
+}
+
+/* A fixed height: a percentage would not resolve here and the logo would spill over the name. */
+.cl__logo img {
+  width: 100%;
+  height: var(--logo-h);
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.cl__name {
+  font-family: var(--home-font-display);
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.cl__visit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.9rem;
+  color: var(--home-red-ink);
+  font-family: var(--home-font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  opacity: 0;
+  transition: opacity 300ms ease;
+  pointer-events: none;
+}
+
+.cl__visit svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.cl__card[data-front="true"] .cl__visit {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* A soft shadow on the "floor" under the front card. */
+.cl__floor {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(60%, 34rem);
+  height: 3rem;
+  background: radial-gradient(closest-side, rgb(42 18 56 / 0.2), transparent);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* ---------- Hidden controls and timer ---------- */
+
+.cl__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+/* Out of sight until a keyboard user tabs in. */
+.cl__controls:not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.cl__timer {
+  width: 4rem;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgb(35 21 48 / 0.14);
+}
+
+.cl__fill {
+  display: block;
+  height: 100%;
+  background: var(--home-brand-gradient);
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation-name: cl-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes cl-progress {
+  to { transform: scaleX(1); }
+}
+
+/* ---------- Motion ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .cl__halo {
+    animation: cl-spin 26s linear infinite;
+  }
+
+  /* The front card floats gently. */
+  .cl__card[data-front="true"] .cl__figure {
+    animation: cl-float 3.2s ease-in-out infinite alternate;
+  }
+
+  .cl[data-onscreen="false"] .cl__halo,
+  .cl[data-onscreen="false"] .cl__figure {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes cl-spin {
+  to { transform: rotate(1turn); }
+}
+
+@keyframes cl-float {
+  from { transform: translateY(0); }
+  to { transform: translateY(-10px); }
+}

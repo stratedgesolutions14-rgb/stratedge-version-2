@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Mail, PhoneCall } from "lucide-react";
 import { FacebookGlyph, InstagramGlyph, LinkedinGlyph } from "@/components/layout/BrandGlyphs";
+import { getContactEmail, getOffices } from "@/services/contactDetails.service";
 
 const quickLinks = [
   { label: "About Us", href: "/about" },
@@ -70,11 +71,7 @@ export function Footer() {
           <div>
             <h2 className="text-[30px] font-bold">Contact</h2>
             <div className="mt-4 space-y-4 text-[16px] text-white/80">
-              {[
-                { city: "Coimbatore", tel: "+917845698242", label: "+91 78456 98242" },
-                { city: "Bangalore", tel: "+919600467117", label: "+91 96004 67117" },
-                { city: "UAE", tel: "+971569295910", label: "+971 56 929 5910" },
-              ].map((p) => (
+              {getOffices().map((p) => (
                 <p key={p.tel} className="flex items-start gap-3">
                   <PhoneCall className="mt-1 size-4 shrink-0 text-[var(--primary)]" aria-hidden />
                   <span className="flex flex-col leading-snug">
@@ -87,7 +84,7 @@ export function Footer() {
               ))}
               <p className="flex items-center gap-3">
                 <Mail className="size-4 shrink-0 text-[var(--primary)]" aria-hidden />
-                <Link href="mailto:info@stratedgesolutions.in">info@stratedgesolutions.in</Link>
+                <Link href={`mailto:${getContactEmail()}`}>{getContactEmail()}</Link>
               </p>
             </div>
           </div>

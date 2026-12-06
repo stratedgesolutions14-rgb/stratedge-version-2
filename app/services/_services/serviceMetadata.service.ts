@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { servicePages } from "@/services/servicePages.service";
 import type { ServicePageContent, ServicePageKey } from "@/types/servicePage.types";
-import { getServicePageMeta, SERVICE_PAGE_META_DEFAULTS } from "@/app/services/_services/servicePageMeta.service";
+import { getServicePageMeta, SERVICE_PAGE_META_DEFAULTS } from "@/services/servicePageMeta.service";
 
 /** Old auto-generated values from the live site's database; treated as "not edited", so the defaults win. */
 const LEGACY = new Set([

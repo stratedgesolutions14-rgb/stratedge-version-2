@@ -1,0 +1,432 @@
+/*
+ * Closing call to action: a 3D keyboard that types a request to StratEdge.
+ * Keys are drawn in em, so the whole board scales with its container.
+ * Only `transform` and `opacity` animate.
+ */
+
+.kc {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: clamp(4.5rem, 10vw, 8rem);
+  background-color: var(--home-night);
+  /* A faint drafting grid. */
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+  background-size: 4.5rem 4.5rem;
+  color: #fff;
+}
+
+.kc :focus-visible {
+  outline-color: var(--home-focus-on-dark);
+}
+
+.kc__glow {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: -10%;
+  width: 60rem;
+  aspect-ratio: 1;
+  margin-top: -30rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(194 0 27 / 0.42),
+    rgb(139 63 149 / 0.24) 55%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+.kc__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+/* ---------- Copy ---------- */
+
+.kc__copy {
+  display: grid;
+  justify-items: start;
+  gap: 1.5rem;
+}
+
+.kc__title {
+  font-family: var(--home-font-display);
+  font-size: clamp(3rem, 1.4rem + 4.6vw, 6rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+
+.kc__text {
+  max-width: 34ch;
+  color: rgb(255 255 255 / 0.78);
+  font-size: 1.125rem;
+  line-height: 1.65;
+}
+
+.kc__secondary {
+  padding-bottom: 0.2rem;
+  border-bottom: 2px solid rgb(255 255 255 / 0.5);
+  font-family: var(--home-font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  transition: border-color 200ms ease;
+}
+
+.kc__secondary:hover {
+  border-color: #fff;
+}
+
+/* ---------- The keyboard ---------- */
+
+.kc__desk {
+  position: relative;
+  container-type: inline-size;
+  perspective: 1600px;
+}
+
+.kc__board {
+  /* About 56em wide: 10 keys, the Enter key and the frame. */
+  font-size: calc(100cqi / 56);
+  padding: 1.6em;
+  border-radius: 1.8em;
+  background: linear-gradient(160deg, #2e1a3c, #1b0e26);
+  box-shadow:
+    0 3em 6em rgb(0 0 0 / 0.55),
+    inset 0 1px 0 rgb(255 255 255 / 0.1);
+  transform: rotateX(22deg) rotateZ(-3deg);
+  transform-origin: 50% 60%;
+}
+
+.kc__screen {
+  position: relative;
+  display: grid;
+  gap: 0.4em;
+  margin-bottom: 1.5em;
+  padding: 1.1em 1.4em;
+  border-radius: 1em;
+  background: #0c0513;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+
+.kc__to {
+  color: rgb(255 255 255 / 0.5);
+  font-size: 0.95em;
+}
+
+.kc__message {
+  min-height: 1.3em;
+  font-family: var(--home-font-display);
+  font-size: 1.9em;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.kc__caret {
+  display: inline-block;
+  width: 0.08em;
+  height: 1em;
+  margin-left: 0.06em;
+  background: var(--home-marketing-on-dark);
+  vertical-align: -0.1em;
+}
+
+.kc__status {
+  position: absolute;
+  top: 50%;
+  right: 1.4em;
+  padding: 0.35em 0.9em;
+  border-radius: 999px;
+  background: #1f7a4a;
+  font-size: 1.05em;
+  font-weight: 700;
+  opacity: 0;
+  transform: translateY(-50%) scale(0.85);
+  transition:
+    opacity 200ms ease,
+    transform 300ms var(--home-ease-out);
+}
+
+.kc__status[data-sent="true"] {
+  opacity: 1;
+  transform: translateY(-50%) scale(1);
+}
+
+.kc__keys {
+  display: flex;
+  align-items: stretch;
+  gap: 0.9em;
+}
+
+.kc__letters {
+  display: grid;
+  gap: 0.45em;
+}
+
+.kc__row {
+  display: flex;
+  gap: 0.45em;
+  /* Rows step to the right like a real keyboard. */
+  padding-left: calc(var(--r, 0) * 1.2em);
+}
+
+.kc__row:last-child {
+  padding-left: 7.5em;
+}
+
+/* Each key is a dark base with a cap raised above it; pressing moves the cap down. */
+.kc__key {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 3.6em;
+  height: 3.6em;
+  border-radius: 0.75em;
+  background: #0b0512;
+}
+
+.kc__key--space {
+  width: 21em;
+}
+
+.kc__cap {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: inherit;
+  background: linear-gradient(#3b2549, #2b1838);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    inset 0 -0.3em 0 rgb(0 0 0 / 0.25);
+  color: rgb(255 255 255 / 0.82);
+  font-family: var(--home-font-display);
+  font-size: 1.05em;
+  font-weight: 700;
+  transform: translateY(-0.45em);
+  transition: transform 70ms ease-out;
+}
+
+/* A pressed key lights up in the brand colours. */
+.kc__cap::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--home-brand-gradient);
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.kc__key[data-down="true"] .kc__cap {
+  transform: translateY(-0.08em);
+}
+
+.kc__key[data-down="true"] .kc__cap::after {
+  opacity: 1;
+  transition-duration: 40ms;
+}
+
+/* ---------- Enter: the real "Book a free demo" link ---------- */
+
+.kc__enter {
+  /* Two key rows tall, level with the home row, like a real Enter key. */
+  align-self: flex-start;
+  width: 9.5em;
+  height: 7.65em;
+  margin-top: 4.05em;
+  background: #4a0a22;
+}
+
+.kc__enter .kc__cap {
+  place-content: center;
+  justify-items: center;
+  gap: 0.3em;
+  padding: 0.8em;
+  text-align: center;
+  background: linear-gradient(150deg, var(--home-red-ink), #9c1d6e 60%, var(--home-purple));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    inset 0 -0.3em 0 rgb(0 0 0 / 0.2);
+  color: #fff;
+  font-size: 1em;
+  transform: translateY(-0.55em);
+  transition: transform 160ms var(--home-ease-out);
+}
+
+.kc__enter .kc__cap::after {
+  content: none;
+}
+
+.kc__enter-glyph {
+  order: -1;
+  font-size: 1.9em;
+  line-height: 1;
+}
+
+.kc__enter-label {
+  font-size: 1.35em;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.kc__enter:hover .kc__cap {
+  transform: translateY(-0.8em);
+}
+
+.kc__enter:active .kc__cap,
+.kc__enter[data-down="true"] .kc__cap {
+  transform: translateY(-0.08em);
+  transition-duration: 70ms;
+}
+
+/* ---------- Timer and hidden pause button ---------- */
+
+.kc__tick {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  animation-name: kc-tick;
+  animation-timing-function: linear;
+  pointer-events: none;
+}
+
+@keyframes kc-tick {
+  to { opacity: 0.01; }
+}
+
+.kc__pause {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid rgb(255 255 255 / 0.4);
+  border-radius: 50%;
+  background: var(--home-night);
+  color: #fff;
+  cursor: pointer;
+}
+
+.kc__pause svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+/* Out of sight until a keyboard user tabs to it. */
+.kc__pause:not(:focus-visible) {
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Smaller screens ---------- */
+
+@media (max-width: 900px) {
+  .kc__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kc__board {
+    transform: rotateX(16deg);
+  }
+}
+
+/* Enter drops below the letters, full width, with text sized for reading. */
+@media (max-width: 600px) {
+  .kc__board {
+    font-size: calc(100cqi / 44.5);
+    transform: none;
+  }
+
+  .kc__keys {
+    flex-direction: column;
+  }
+
+  .kc__enter {
+    width: 100%;
+    height: 4.5rem;
+    margin-top: 0;
+  }
+
+  .kc__enter .kc__cap {
+    justify-items: normal;
+    text-align: left;
+    grid-auto-flow: column;
+    align-content: center;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 1.25rem;
+  }
+
+  .kc__enter-label {
+    font-size: 1.1rem;
+  }
+
+  .kc__enter-glyph {
+    order: 0;
+    font-size: 1.6rem;
+  }
+}
+
+/* ---------- Motion ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .kc__board {
+    animation: kc-float 6s ease-in-out infinite alternate;
+  }
+
+  .kc__caret {
+    animation: kc-blink 1s steps(1) infinite;
+  }
+
+  .kc[data-onscreen="false"] .kc__board,
+  .kc[data-onscreen="false"] .kc__caret {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes kc-float {
+  from { transform: rotateX(22deg) rotateZ(-3deg) translateY(0); }
+  to { transform: rotateX(20deg) rotateZ(-2deg) translateY(-0.9em); }
+}
+
+@keyframes kc-blink {
+  50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) and (max-width: 900px) {
+  .kc__board {
+    animation-name: kc-float-flat;
+  }
+}
+
+@keyframes kc-float-flat {
+  from { transform: rotateX(16deg) translateY(0); }
+  to { transform: rotateX(14deg) translateY(-0.6em); }
+}
+
+@media (max-width: 600px) {
+  .kc__board {
+    animation: none;
+  }
+}

@@ -1,7 +1,7 @@
-import type { PortfolioItem } from "@/app/portfolio/_types/portfolio.types";
+import type { PortfolioItem } from "@/types/portfolio.types";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { PortfolioItemCard } from "@/app/portfolio/_components/PortfolioItemCard";
-import { getPortfolioItems } from "@/app/portfolio/_services/portfolio.service";
+import { getPortfolioItems } from "@/services/portfolio.service";
 import { cn } from "@/lib/cn";
 
 type PortfolioListSectionProps = {

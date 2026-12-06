@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import {
   Sheet,
@@ -17,7 +17,6 @@ import {
 type NavItem = {
   label: string;
   href: string;
-  hasDropdown?: boolean;
 };
 
 const navItems: NavItem[] = [
@@ -25,12 +24,21 @@ const navItems: NavItem[] = [
   { label: "Portfolio", href: "/portfolio" },
   { label: "Services", href: "/services" },
   { label: "Our Team", href: "/our-team" },
-  { label: "Contact", href: "/contact" },
   { label: "Blogs", href: "/blogs" },
 ];
 
-const baseLinkClassName =
-  "group inline-flex items-center gap-1 text-md font-bold transition";
+const contact: NavItem = { label: "Contact us", href: "/contact" };
+
+/** The logo's red-to-purple, darkened so white text on it passes AA. */
+const brandGradient = "bg-[linear-gradient(100deg,#d1001c,#9c1d6e_55%,#7a3384)]";
+
+/** A gradient underline that grows from the left on hover and stays under the current page. */
+const linkClassName = [
+  "relative inline-flex items-center py-2 text-[0.95rem] font-bold tracking-tight transition-colors",
+  "after:absolute after:inset-x-0 after:bottom-0.5 after:h-[3px] after:rounded-full after:content-['']",
+  "after:bg-[linear-gradient(90deg,#fb071e,#8b3f95)] after:origin-left after:transition-transform after:duration-300",
+  "after:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:after:transition-none",
+].join(" ");
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(href + "/");
@@ -39,40 +47,55 @@ function isActive(pathname: string, href: string) {
 export function Navbar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const contactActive = isActive(pathname, contact.href);
+
   return (
-    <header className="w-full bg-white">
-      <nav className="mx-auto flex h-20 w-full max-w-[1320px] xl:max-w-[1180px] 2xl:max-w-[1120px] items-center justify-between gap-3 px-4">
+    <header className="sticky top-0 z-50 w-full border-b border-zinc-900/[0.06] bg-white/85 backdrop-blur-md supports-[backdrop-filter]:bg-white/75">
+      <nav
+        aria-label="Main"
+        className="mx-auto flex h-20 w-full max-w-[1320px] items-center justify-between gap-3 px-4 xl:max-w-[1180px] 2xl:max-w-[1120px]"
+      >
         <Link href="/" className="shrink-0">
           <Image
             src="/images/logo.png"
-            alt="Startedge Solutions logo"
+            alt="StratEdge Solutions home"
             width={170}
             height={52}
-            priority
+            preload
             className="h-auto w-[170px]"
           />
         </Link>
 
-        <ul className="hidden items-center gap-6 md:flex">
-          {navItems.map((item) => (
-            <li key={item.label} className="group relative">
-              <Link
-                href={item.href}
-                className={`${baseLinkClassName} ${isActive(pathname, item.href) ? "text-[var(--primary)]" : "text-zinc-700 hover:text-zinc-900"}`}
-                aria-haspopup={item.hasDropdown ? "menu" : undefined}
-              >
-                {item.label}
-                {item.hasDropdown ? (
-                  <ChevronDown
-                    className="mt-0.5 size-3.5 transition group-hover:text-zinc-700"
-                    strokeWidth={3}
-                    aria-hidden="true"
-                  />
-                ) : null}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className="hidden items-center gap-8 md:flex">
+          <ul className="flex items-center gap-7">
+            {navItems.map((item) => {
+              const active = isActive(pathname, item.href);
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`${linkClassName} ${
+                      active
+                        ? "text-[#c2001b] after:scale-x-100"
+                        : "text-zinc-700 after:scale-x-0 hover:text-zinc-950 hover:after:scale-x-100 focus-visible:after:scale-x-100"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+
+          <Link
+            href={contact.href}
+            aria-current={contactActive ? "page" : undefined}
+            className={`${brandGradient} inline-flex h-11 items-center rounded-full px-6 text-[0.95rem] font-bold text-white shadow-[0_8px_22px_-8px_rgb(194_0_27/0.6)] transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#7a3384] motion-reduce:transition-none motion-reduce:hover:translate-y-0`}
+          >
+            {contact.label}
+          </Link>
+        </div>
 
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
           <SheetTrigger
@@ -89,24 +112,40 @@ export function Navbar() {
             <Menu className="size-6" />
           </SheetTrigger>
           <SheetContent side="right" className="flex w-full max-w-sm flex-col gap-0 p-0 sm:max-w-sm">
+            <span aria-hidden="true" className="h-1 w-full bg-[linear-gradient(90deg,#fb071e,#8b3f95)]" />
             <SheetHeader className="border-b border-zinc-100 p-4 text-left">
               <SheetTitle className="text-lg">Menu</SheetTitle>
             </SheetHeader>
             <nav className="flex flex-1 flex-col py-2" aria-label="Main">
-              {navItems.map((item) => (
-                <div key={item.label} className="border-b border-zinc-100 last:border-b-0">
+              {navItems.map((item) => {
+                const active = isActive(pathname, item.href);
+                return (
                   <Link
+                    key={item.href}
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
-                    className={`flex items-center justify-between px-4 py-3.5 text-base font-bold transition hover:bg-zinc-50 ${isActive(pathname, item.href) ? "text-[var(--primary)]" : "text-zinc-800 hover:text-zinc-950"}`}
+                    aria-current={active ? "page" : undefined}
+                    className={`relative border-b border-zinc-100 px-5 py-4 text-lg font-bold transition-colors before:absolute before:inset-y-3 before:left-0 before:w-1 before:rounded-r-full before:bg-[linear-gradient(180deg,#fb071e,#8b3f95)] before:content-[''] ${
+                      active
+                        ? "bg-rose-50/60 text-[#c2001b] before:opacity-100"
+                        : "text-zinc-800 before:opacity-0 hover:bg-zinc-50 hover:text-zinc-950"
+                    }`}
                   >
-                    <span className="inline-flex items-center gap-1">
-                      {item.label}
-                    </span>
+                    {item.label}
                   </Link>
-                </div>
-              ))}
+                );
+              })}
             </nav>
+            <div className="border-t border-zinc-100 p-4">
+              <Link
+                href={contact.href}
+                onClick={() => setMobileOpen(false)}
+                aria-current={contactActive ? "page" : undefined}
+                className={`${brandGradient} flex h-12 w-full items-center justify-center rounded-full text-base font-bold text-white`}
+              >
+                {contact.label}
+              </Link>
+            </div>
           </SheetContent>
         </Sheet>
       </nav>

@@ -1,31 +1,64 @@
 "use client";
 
 import { useState } from "react";
-import { SectionTitle } from "@/components/ui/SectionTitle";
+import type { CSSProperties, FormEvent } from "react";
+import { Check, Send } from "lucide-react";
 import { contactFormSchema } from "@/lib/contactForm.schema";
 import type { ContactFormInput } from "@/types/contact.types";
-import { cn } from "@/lib/cn";
-
-const fieldClass =
-  "w-full rounded-lg border-y border-r border-zinc-200/90 border-l-[3px] border-l-[var(--secondary-color)] bg-[#f5f5f8] py-3.5 pl-4 pr-4 text-[15px] text-[#2f2f3c] outline-none transition placeholder:text-zinc-400 focus:border-zinc-300 focus:ring-2 focus:ring-[var(--secondary-color)]/20";
 
 type ContactFormValues = ContactFormInput;
 type ContactFormErrors = Partial<Record<keyof ContactFormValues, string>>;
 
-export function ContactSection() {
+const EMPTY: ContactFormValues = { name: "", email: "", phone: "", subject: "", message: "" };
+
+type FieldName = keyof ContactFormValues;
+
+/** How each blank is described to assistive tech and hinted at on screen. */
+const BLANKS: Record<Exclude<FieldName, "message">, {
+  label: string;
+  placeholder: string;
+  type?: string;
+  autoComplete?: string;
+}> = {
+  name: { label: "Your name", placeholder: "your name", autoComplete: "name" },
+  subject: { label: "Subject", placeholder: "a website, SEO…" },
+  email: { label: "Your email", placeholder: "you@email.com", type: "email", autoComplete: "email" },
+  phone: { label: "Your phone", placeholder: "your phone", type: "tel", autoComplete: "tel" },
+};
+
+const FIELD_COUNT = Object.keys(EMPTY).length;
+
+function mapZodIssuesToErrors(issues: { path: PropertyKey[]; message: string }[]) {
+  const nextErrors: ContactFormErrors = {};
+  for (const issue of issues) {
+    const field = issue.path[0];
+    if (typeof field === "string" && !(field in nextErrors)) {
+      nextErrors[field as keyof ContactFormValues] = issue.message;
+    }
+  }
+  return nextErrors;
+}
+
+type ContactSectionProps = {
+  /** Our services, offered as one-tap subjects. */
+  topics: string[];
+};
+
+/**
+ * The contact form, written as a short letter with blanks to fill in. The
+ * band along the top fills as the blanks do. Once the message is sent the
+ * card turns over to show it went through; "Send another message" turns it back.
+ */
+export function ContactSection({ topics }: ContactSectionProps) {
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [formValues, setFormValues] = useState<ContactFormValues>({
-    name: "",
-    email: "",
-    phone: "",
-    subject: "",
-    message: "",
-  });
+  const [formValues, setFormValues] = useState<ContactFormValues>(EMPTY);
   const [errors, setErrors] = useState<ContactFormErrors>({});
 
-  function setFieldValue<K extends keyof ContactFormValues>(field: K, value: ContactFormValues[K]) {
+  const filled = Object.values(formValues).filter((value) => value.trim()).length;
+
+  function setFieldValue(field: FieldName, value: string) {
     setFormValues((prev) => ({ ...prev, [field]: value }));
     setErrors((prev) => {
       if (!prev[field]) return prev;
@@ -33,213 +66,180 @@ export function ContactSection() {
       delete next[field];
       return next;
     });
-    setSubmitted(false);
   }
 
-  function mapZodIssuesToErrors(issues: { path: PropertyKey[]; message: string }[]) {
-    const nextErrors: ContactFormErrors = {};
-    for (const issue of issues) {
-      const field = issue.path[0];
-      if (typeof field === "string" && !(field in nextErrors)) {
-        nextErrors[field as keyof ContactFormValues] = issue.message;
-      }
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const parsed = contactFormSchema.safeParse(formValues);
+    if (!parsed.success) {
+      setErrors(mapZodIssuesToErrors(parsed.error.issues));
+      setSubmitError(null);
+      return;
     }
-    return nextErrors;
+    setErrors({});
+    setSubmitError(null);
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(parsed.data),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        fieldErrors?: Partial<Record<keyof ContactFormValues, string[]>>;
+      };
+      if (!res.ok) {
+        if (data.fieldErrors) {
+          const serverErrors: ContactFormErrors = {};
+          for (const [key, messages] of Object.entries(data.fieldErrors) as Array<
+            [keyof ContactFormValues, string[] | undefined]
+          >) {
+            if (messages?.[0]) serverErrors[key] = messages[0];
+          }
+          setErrors(serverErrors);
+        }
+        setSubmitError(data.error || "Failed to send your message.");
+        return;
+      }
+      setFormValues(EMPTY);
+      setSubmitted(true);
+    } catch {
+      setSubmitError("Could not send your message. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
+
+  /** An inline blank in the letter. */
+  const blank = (name: Exclude<FieldName, "message">) => {
+    const field = BLANKS[name];
+    const id = `contact-${name}`;
+    return (
+      <span className="ct-blank">
+        <label htmlFor={id} className="sr-only">
+          {field.label}
+        </label>
+        <input
+          id={id}
+          name={name}
+          type={field.type ?? "text"}
+          autoComplete={field.autoComplete}
+          value={formValues[name]}
+          placeholder={field.placeholder}
+          className="ct-blank__input"
+          data-filled={Boolean(formValues[name].trim())}
+          aria-invalid={Boolean(errors[name])}
+          aria-describedby={errors[name] ? `${id}-error` : undefined}
+          onChange={(e) => setFieldValue(name, e.target.value)}
+        />
+      </span>
+    );
+  };
+
+  /** The errors for one line of the letter, under it. */
+  const errorsFor = (names: FieldName[]) => {
+    const messages = names.filter((name) => errors[name]);
+    if (!messages.length) return null;
+    return (
+      <p className="ct-letter__error">
+        {messages.map((name) => (
+          <span key={name} id={`contact-${name}-error`}>
+            {errors[name]}
+          </span>
+        ))}
+      </p>
+    );
+  };
 
   return (
-    <section className="bg-white py-10">
-      <div className="mx-auto w-full max-w-[1320px] xl:max-w-[1180px] 2xl:max-w-[1120px] px-4">
-        <SectionTitle subtitle="Contact Us" title="Have Any Questions?" />
-
-        <form
-          className="mx-auto max-w-4xl space-y-5"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            const parsed = contactFormSchema.safeParse(formValues);
-            if (!parsed.success) {
-              const nextErrors = mapZodIssuesToErrors(parsed.error.issues);
-              setErrors(nextErrors);
-              setSubmitted(false);
-              setSubmitError(null);
-              return;
-            }
-            setErrors({});
-            setSubmitError(null);
-            setSubmitting(true);
-            try {
-              const res = await fetch("/api/contact", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(parsed.data),
-              });
-              const data = (await res.json().catch(() => ({}))) as {
-                error?: string;
-                fieldErrors?: Partial<Record<keyof ContactFormValues, string[]>>;
-              };
-              if (!res.ok) {
-                if (data.fieldErrors) {
-                  const serverErrors: ContactFormErrors = {};
-                  for (const [key, messages] of Object.entries(data.fieldErrors) as Array<
-                    [keyof ContactFormValues, string[] | undefined]
-                  >) {
-                    if (messages?.[0]) serverErrors[key] = messages[0];
-                  }
-                  setErrors(serverErrors);
-                }
-                setSubmitted(false);
-                setSubmitError(data.error || "Failed to send your message.");
-                return;
-              }
-              setFormValues({ name: "", email: "", phone: "", subject: "", message: "" });
-              setSubmitted(true);
-            } catch {
-              setSubmitted(false);
-              setSubmitError("Could not send your message. Please try again.");
-            } finally {
-              setSubmitting(false);
-            }
-          }}
-          noValidate
+    <section id="ct-form" className="ct-form" aria-labelledby="ct-form-title">
+      <div className="ct-card" data-sent={submitted}>
+        <div
+          className="ct-card__face ct-card__front"
+          inert={submitted}
+          style={{ "--progress": filled / FIELD_COUNT } as CSSProperties}
         >
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            <div>
-              <label htmlFor="contact-name" className="sr-only">
-                Your Name
-              </label>
-              <input
-                id="contact-name"
-                name="name"
-                type="text"
-                autoComplete="name"
-                value={formValues.name}
-                onChange={(e) => setFieldValue("name", e.target.value)}
-                placeholder="Your Name"
-                className={fieldClass}
-                aria-invalid={Boolean(errors.name)}
-                aria-describedby={errors.name ? "contact-name-error" : undefined}
-              />
-              {errors.name ? (
-                <p id="contact-name-error" className="mt-1 text-sm text-red-600">
-                  {errors.name}
-                </p>
-              ) : null}
-            </div>
-            <div>
-              <label htmlFor="contact-email" className="sr-only">
-                Your Email
-              </label>
-              <input
-                id="contact-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                value={formValues.email}
-                onChange={(e) => setFieldValue("email", e.target.value)}
-                placeholder="Your Email"
-                className={fieldClass}
-                aria-invalid={Boolean(errors.email)}
-                aria-describedby={errors.email ? "contact-email-error" : undefined}
-              />
-              {errors.email ? (
-                <p id="contact-email-error" className="mt-1 text-sm text-red-600">
-                  {errors.email}
-                </p>
-              ) : null}
-            </div>
-            <div>
-              <label htmlFor="contact-phone" className="sr-only">
-                Your Phone
-              </label>
-              <input
-                id="contact-phone"
-                name="phone"
-                type="tel"
-                autoComplete="tel"
-                required
-                value={formValues.phone}
-                onChange={(e) => setFieldValue("phone", e.target.value)}
-                placeholder="Your Phone"
-                className={fieldClass}
-                aria-invalid={Boolean(errors.phone)}
-                aria-describedby={errors.phone ? "contact-phone-error" : undefined}
-              />
-              {errors.phone ? (
-                <p id="contact-phone-error" className="mt-1 text-sm text-red-600">
-                  {errors.phone}
-                </p>
-              ) : null}
-            </div>
-            <div>
-              <label htmlFor="contact-subject" className="sr-only">
-                Your Subject
-              </label>
-              <input
-                id="contact-subject"
-                name="subject"
-                type="text"
-                required
-                value={formValues.subject}
-                onChange={(e) => setFieldValue("subject", e.target.value)}
-                placeholder="Your Subject"
-                className={fieldClass}
-                aria-invalid={Boolean(errors.subject)}
-                aria-describedby={errors.subject ? "contact-subject-error" : undefined}
-              />
-              {errors.subject ? (
-                <p id="contact-subject-error" className="mt-1 text-sm text-red-600">
-                  {errors.subject}
-                </p>
-              ) : null}
-            </div>
-          </div>
+          <span className="ct-card__progress" aria-hidden="true" />
+          <h2 id="ct-form-title" className="ct-card__title">
+            Send us a message
+          </h2>
 
-          <div>
-            <label htmlFor="contact-message" className="sr-only">
-              Your Message
-            </label>
-            <textarea
-              id="contact-message"
-              name="message"
-              rows={6}
-              value={formValues.message}
-              onChange={(e) => setFieldValue("message", e.target.value)}
-              placeholder="Your Message"
-              className={cn(fieldClass, "min-h-[160px] resize-y")}
-              aria-invalid={Boolean(errors.message)}
-              aria-describedby={errors.message ? "contact-message-error" : undefined}
-            />
-            {errors.message ? (
-              <p id="contact-message-error" className="mt-1 text-sm text-red-600">
-                {errors.message}
-              </p>
-            ) : null}
-          </div>
+          <form className="ct-letter" onSubmit={onSubmit} noValidate>
+            <p className="ct-letter__line">
+              Hi StratEdge, my name is {blank("name")}.
+            </p>
+            {errorsFor(["name"])}
 
-          <div className="flex flex-col items-start gap-3">
-            <button
-              type="submit"
-              disabled={submitting}
-              className="inline-flex items-center justify-center rounded-full bg-[linear-gradient(135deg,var(--primary),var(--tertiary-color))] px-10 py-3.5 text-base font-bold text-white shadow-[0_12px_28px_rgba(232,79,120,0.28)] transition-transform duration-300 ease-out hover:-translate-y-0.5"
-              style={{ fontFamily: "var(--primary-font), sans-serif" }}
-            >
-              {submitting ? "Sending..." : "Send Message"}
-            </button>
-            {submitError ? (
-              <p className="text-[15px] text-red-600 [font-family:var(--secondary-font),sans-serif]" role="alert">
-                {submitError}
-              </p>
-            ) : null}
-            {submitted ? (
-              <p
-                className="text-[15px] text-[#4a4a57] [font-family:var(--secondary-font),sans-serif]"
-                role="status"
-              >
-                Thanks — we&apos;ll get back to you soon.
-              </p>
-            ) : null}
-          </div>
-        </form>
+            <p className="ct-letter__line">
+              I&apos;d like to talk about {blank("subject")}.
+            </p>
+            <div className="ct-topics" role="group" aria-label="Pick a subject">
+              {topics.map((topic) => (
+                <button
+                  key={topic}
+                  type="button"
+                  className="ct-topic"
+                  aria-pressed={formValues.subject === topic}
+                  onClick={() => setFieldValue("subject", topic)}
+                >
+                  {topic}
+                </button>
+              ))}
+            </div>
+            {errorsFor(["subject"])}
+
+            <p className="ct-letter__line">
+              You can reach me at {blank("email")} or {blank("phone")}.
+            </p>
+            {errorsFor(["email", "phone"])}
+
+            <div className="ct-note">
+              <label htmlFor="contact-message" className="ct-letter__line">
+                A little more about it:
+              </label>
+              <textarea
+                id="contact-message"
+                name="message"
+                rows={4}
+                value={formValues.message}
+                placeholder="What you need, when you need it, anything we should know…"
+                className="ct-note__paper"
+                aria-invalid={Boolean(errors.message)}
+                aria-describedby={errors.message ? "contact-message-error" : undefined}
+                onChange={(e) => setFieldValue("message", e.target.value)}
+              />
+            </div>
+            {errorsFor(["message"])}
+
+            <div className="ct-letter__actions">
+              <button type="submit" className="ct-send" disabled={submitting} data-busy={submitting}>
+                <span>{submitting ? "Sending…" : "Send message"}</span>
+                <Send aria-hidden="true" />
+              </button>
+              <span className="ct-letter__count">
+                {filled} of {FIELD_COUNT} filled in
+              </span>
+              {submitError ? (
+                <p className="ct-letter__error" role="alert">
+                  {submitError}
+                </p>
+              ) : null}
+            </div>
+          </form>
+        </div>
+
+        <div className="ct-card__face ct-card__back" inert={!submitted} aria-hidden={!submitted}>
+          <span className="ct-card__tick" aria-hidden="true">
+            <Check />
+          </span>
+          <p className="ct-card__done" role="status">
+            {submitted ? "Thanks — we'll get back to you soon." : ""}
+          </p>
+          <button type="button" className="ct-again" onClick={() => setSubmitted(false)}>
+            Send another message
+          </button>
+        </div>
       </div>
     </section>
   );

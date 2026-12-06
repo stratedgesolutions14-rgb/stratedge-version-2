@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getServicePageMeta, SERVICE_PAGE_META_DEFAULTS } from "@/app/services/_services/servicePageMeta.service";
+import { getServicePageMeta, SERVICE_PAGE_META_DEFAULTS } from "@/services/servicePageMeta.service";
 import { getWebServiceNavItems } from "@/app/services/_services/webServices.service";
 import { wdFaq, wdSeo } from "@/app/services/web-development-company/_services/webDevelopmentPage.service";
 import type { WebServiceNavItem } from "@/app/services/_types/webService.types";

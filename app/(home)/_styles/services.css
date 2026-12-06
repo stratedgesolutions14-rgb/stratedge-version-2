@@ -1,0 +1,1976 @@
+/*
+ * Services showcase: lane tabs, an animated stage per service, and the list.
+ * Dark, to carry on from the hero. Only `transform` and `opacity` animate.
+ *
+ * Scenes (`.sc-*`) are drawn in `em` on a 64 x 40em stage: the stage's font
+ * size is 1/64 of its width, so every scene scales with it.
+ */
+
+/* ---------- Section ---------- */
+
+.svc {
+  --svc-accent: var(--home-software-on-dark);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: clamp(4rem, 9vw, 7rem);
+  background: var(--home-night);
+  color: #fff;
+}
+
+.svc[data-lane="marketing"] {
+  --svc-accent: var(--home-marketing-on-dark);
+}
+
+.svc :focus-visible {
+  outline-color: var(--home-focus-on-dark);
+}
+
+/* A faint dot grid, fading out towards the edges. */
+.svc::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(70% 60% at 50% 40%, #000, transparent);
+}
+
+/* Each lane has its own light; switching lanes crossfades them. */
+.svc__glow {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  opacity: 0;
+  transition: opacity 900ms ease;
+  pointer-events: none;
+}
+
+.svc__glow--software {
+  background:
+    radial-gradient(40% 50% at 12% 18%, rgb(139 63 149 / 0.5), transparent 70%),
+    radial-gradient(35% 45% at 88% 92%, rgb(84 44 170 / 0.35), transparent 70%);
+}
+
+.svc__glow--marketing {
+  background:
+    radial-gradient(40% 50% at 12% 18%, rgb(251 7 30 / 0.32), transparent 70%),
+    radial-gradient(35% 45% at 88% 92%, rgb(232 79 120 / 0.3), transparent 70%);
+}
+
+.svc[data-lane="software"] .svc__glow--software,
+.svc[data-lane="marketing"] .svc__glow--marketing {
+  opacity: 1;
+}
+
+/* ---------- Heading and lane tabs ---------- */
+
+.svc__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+.svc__title {
+  font-family: var(--home-font-display);
+  font-size: clamp(2.25rem, 1.5rem + 2.6vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.svc__summaries {
+  display: grid;
+  max-width: 52ch;
+  margin-top: 0.9rem;
+}
+
+.svc__summary {
+  grid-area: 1 / 1;
+  color: rgb(255 255 255 / 0.74);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  transition: opacity 400ms ease;
+}
+
+.svc__summary[data-active="false"] {
+  opacity: 0;
+}
+
+.svc__tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 0.35rem;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.06);
+}
+
+.svc__tabs-pill {
+  position: absolute;
+  top: 0.35rem;
+  bottom: 0.35rem;
+  left: 0.35rem;
+  width: calc(50% - 0.35rem);
+  border-radius: 999px;
+  background: var(--home-brand-gradient);
+  box-shadow: 0 10px 30px -8px rgb(194 0 27 / 0.6);
+  transition: transform 550ms var(--home-ease-out);
+}
+
+.svc[data-lane="marketing"] .svc__tabs-pill {
+  transform: translateX(100%);
+}
+
+.svc__tab {
+  position: relative;
+  padding: 0.8rem 1.4rem;
+  border-radius: 999px;
+  color: rgb(255 255 255 / 0.72);
+  font-family: var(--home-font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  /* The hero's "All … services" links land on these; clear the sticky navbar. */
+  scroll-margin-top: 8rem;
+}
+
+.svc__tab[aria-selected="true"] {
+  color: #fff;
+}
+
+/* On phones the tabs share the full width and their labels may wrap. */
+@media (max-width: 599px) {
+  .svc__tabs {
+    width: 100%;
+  }
+
+  .svc__tab {
+    padding: 0.75rem 0.5rem;
+    font-size: 0.85rem;
+    line-height: 1.2;
+    white-space: normal;
+  }
+}
+
+/* ---------- Stage ---------- */
+
+.svc__body {
+  display: grid;
+  gap: 2rem;
+}
+
+@media (min-width: 900px) {
+  .svc__body {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+}
+
+.svc__tilt {
+  transform: perspective(1400px) rotateX(calc(var(--tilt-y, 0) * -5deg))
+    rotateY(calc(var(--tilt-x, 0) * 7deg));
+  transition: transform 500ms var(--home-ease-out);
+}
+
+.svc__frame {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.13);
+  border-radius: 22px;
+  background: #1d0e2e;
+  box-shadow: 0 50px 100px -30px rgb(0 0 0 / 0.7);
+  container-type: inline-size;
+}
+
+/* The stage's own lane colours, crossfaded like the section's light. */
+.svc__frame::before,
+.svc__frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transition: opacity 900ms ease;
+}
+
+.svc__frame::before {
+  background: linear-gradient(145deg, #34195a, #170a27 70%);
+}
+
+.svc__frame::after {
+  background: linear-gradient(145deg, #4a0c27, #1b0611 70%);
+  opacity: 0;
+}
+
+.svc[data-lane="marketing"] .svc__frame::after {
+  opacity: 1;
+}
+
+.svc__captions {
+  display: grid;
+  margin-top: 1.75rem;
+}
+
+.svc__caption {
+  grid-area: 1 / 1;
+  transition:
+    opacity 400ms ease,
+    transform 500ms var(--home-ease-out);
+}
+
+.svc__caption[data-active="false"] {
+  opacity: 0;
+  transform: translateY(0.5rem);
+}
+
+.svc__name {
+  font-family: var(--home-font-display);
+  font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.85rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.svc__text {
+  max-width: 60ch;
+  margin-top: 0.5rem;
+  color: rgb(255 255 255 / 0.74);
+  line-height: 1.6;
+}
+
+.svc__link {
+  display: inline-block;
+  margin-top: 0.9rem;
+  color: var(--svc-accent);
+  font-family: var(--home-font-display);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+
+/* ---------- Service list ---------- */
+
+.svc__list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.svc__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding: 1rem 1.1rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  color: rgb(255 255 255 / 0.7);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 220ms var(--home-ease-out);
+}
+
+/* The highlight fades in on its own layer. */
+.svc__item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: rgb(255 255 255 / 0.08);
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+.svc__item:hover {
+  transform: translateX(4px);
+}
+
+.svc__item:hover::before {
+  opacity: 0.6;
+}
+
+.svc__item[aria-current="true"] {
+  border-color: rgb(255 255 255 / 0.14);
+  color: #fff;
+}
+
+.svc__item[aria-current="true"]::before {
+  opacity: 1;
+}
+
+.svc__icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.svc__icon img {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+
+.svc__item-title {
+  font-family: var(--home-font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.svc__progress {
+  position: absolute;
+  right: 1.1rem;
+  bottom: 0.55rem;
+  left: 1.1rem;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.svc__item[aria-current="true"] .svc__progress {
+  background: rgb(255 255 255 / 0.14);
+}
+
+.svc__fill {
+  display: block;
+  height: 100%;
+  background: var(--svc-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation-name: svc-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes svc-progress {
+  to { transform: scaleX(1); }
+}
+
+.svc__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.svc__cta {
+  background: #fff;
+  color: var(--home-plum);
+}
+
+.svc__pause {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+}
+
+.svc__pause svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+/* Not shown: the showcase plays on its own. It appears only while a keyboard user has it focused, so they can still pause. */
+.svc__pause:not(:focus-visible) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Scenes: shared ---------- */
+
+.sc {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  font-size: calc(100cqi / 64);
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.sc[data-active="true"] {
+  opacity: 1;
+}
+
+.sc svg {
+  display: block;
+}
+
+.sc img {
+  object-fit: cover;
+}
+
+.sc-bar {
+  display: block;
+  width: 100%;
+  height: 0.7em;
+  border-radius: 0.35em;
+  background: #e4e0ea;
+}
+
+.sc-bar--short { width: 55%; }
+.sc-bar--link { width: 75%; height: 0.95em; background: #c8c3ee; }
+
+/* ---------- Scene: web development ---------- */
+
+/*
+ * A reel of real portfolio sites. Site --n slides in at
+ * n x 2200ms, covering the one before. Without motion the last one shows.
+ */
+.sc-browser {
+  position: absolute;
+  top: 2.5em;
+  left: 6em;
+  width: 52em;
+  overflow: hidden;
+  border-radius: 1em;
+  background: #fff;
+  box-shadow: 0 2em 4em rgb(0 0 0 / 0.45);
+}
+
+.sc-browser__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  height: 2.6em;
+  padding: 0 1em;
+  background: #efeaf3;
+}
+
+.sc-browser__bar i {
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+
+.sc-browser__bar i:nth-child(2) { background: #febc2e; }
+.sc-browser__bar i:nth-child(3) { background: #28c840; }
+
+.sc-browser__url {
+  position: relative;
+  flex: 1;
+  height: 1.6em;
+  margin-left: 1em;
+  border-radius: 1em;
+  background: #fff;
+  color: #5b4d66;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.sc-browser__url span {
+  position: absolute;
+  inset: 0 0.9em;
+  overflow: hidden;
+  line-height: 1.6em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sc-browser__url span[data-last="false"] {
+  opacity: 0;
+}
+
+/* Shaped like the portfolio screenshots (about 1.9 : 1), so the whole site shows. */
+.sc-browser__page {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1.91;
+  background: #f1edf5;
+}
+
+.sc-web__shot {
+  position: absolute;
+  inset: 0;
+  z-index: var(--n);
+}
+
+.sc-web__shot img {
+  object-position: top;
+}
+
+.sc-web__features {
+  position: absolute;
+  top: 34em;
+  right: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  gap: 0.7em;
+}
+
+.sc-web__feature {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.55em 1em 0.55em 0.6em;
+  border-radius: 2em;
+  background: #fff;
+  color: var(--home-ink);
+  font-family: var(--home-font-display);
+  font-size: 1em;
+  font-weight: 700;
+  box-shadow: 0 1em 2em rgb(0 0 0 / 0.35);
+  white-space: nowrap;
+}
+
+.sc-web__tick {
+  display: grid;
+  place-items: center;
+  width: 1.4em;
+  height: 1.4em;
+  border-radius: 50%;
+  background: #1f8f4e;
+  color: #fff;
+  font-size: 0.8em;
+}
+
+/* ---------- Scene: mobile apps ---------- */
+
+.sc-phone {
+  position: absolute;
+  top: 3em;
+  left: 24em;
+  width: 16em;
+  height: 34em;
+  padding: 0.7em;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 2.4em;
+  background: #0d0716;
+  box-shadow: 0 2em 4em rgb(0 0 0 / 0.5);
+}
+
+.sc-phone--back {
+  top: 4.5em;
+  left: 31em;
+  background: linear-gradient(160deg, #8b3f95, #c2001b);
+  opacity: 0.55;
+  transform: rotate(9deg);
+}
+
+.sc-phone__notch {
+  position: absolute;
+  z-index: 2;
+  top: 1.2em;
+  left: 50%;
+  width: 5em;
+  height: 1.2em;
+  margin-left: -2.5em;
+  border-radius: 1em;
+  background: #0d0716;
+}
+
+.sc-phone__screen {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 1.8em;
+  background: #fff;
+}
+
+/* A small StratEdge app: logo, a booking card, filters, the services and a tab bar. */
+.sc-appui {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75em;
+  height: 100%;
+  padding: 2.8em 1em 0;
+  background: #f7f4fa;
+  color: var(--home-ink);
+  font-family: var(--home-font-display);
+}
+
+.sc-appui__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sc-appui__top img {
+  width: 6.5em;
+  height: auto;
+  object-fit: contain;
+}
+
+.sc-appui__avatar {
+  width: 2em;
+  height: 2em;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #e84f78, #8b3f95);
+}
+
+.sc-appui__card {
+  position: relative;
+  display: grid;
+  gap: 0.2em;
+  padding: 1em 3.2em 1em 1.1em;
+  border-radius: 1em;
+  background: var(--home-brand-gradient);
+  color: #fff;
+}
+
+.sc-appui__eyebrow {
+  font-size: 0.8em;
+  opacity: 0.85;
+}
+
+.sc-appui__headline {
+  font-size: 1.15em;
+  font-weight: 800;
+}
+
+.sc-appui__go {
+  position: absolute;
+  top: 50%;
+  right: 0.9em;
+  display: grid;
+  place-items: center;
+  width: 1.8em;
+  height: 1.8em;
+  margin-top: -0.9em;
+  border-radius: 50%;
+  background: #fff;
+  color: #c2001b;
+}
+
+.sc-appui__go svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.sc-appui__row {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.55em 0.6em;
+  border-radius: 0.8em;
+  background: #fff;
+  box-shadow: 0 0.3em 0.8em rgb(35 21 48 / 0.07);
+}
+
+.sc-appui__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.2em;
+  height: 2.2em;
+  border-radius: 0.6em;
+  background: #fde8ec;
+}
+
+.sc-appui__icon img {
+  width: 1.5em;
+  height: 1.5em;
+  object-fit: contain;
+}
+
+.sc-appui__text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.sc-appui__title {
+  font-size: 0.8em;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.sc-appui__meta {
+  color: #7a6d86;
+  font-size: 0.72em;
+}
+
+.sc-appui__tabs {
+  display: flex;
+  justify-content: space-around;
+  margin: auto -1em 0;
+  padding: 0.9em 0 1.3em;
+  background: #fff;
+  color: #b3a7bf;
+}
+
+.sc-appui__tabs svg {
+  width: 1.4em;
+  height: 1.4em;
+}
+
+.sc-appui__tabs svg[data-on="true"] {
+  color: #c2001b;
+}
+
+.sc-toast {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  padding: 0.9em 1.2em;
+  border-radius: 1em;
+  background: #fff;
+  color: var(--home-ink);
+  box-shadow: 0 1.2em 2.4em rgb(0 0 0 / 0.35);
+}
+
+.sc-toast--one {
+  top: 9em;
+  left: 5em;
+}
+
+.sc-toast--two {
+  right: 7em;
+  bottom: 7em;
+}
+
+.sc-toast__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.6em;
+  height: 2.6em;
+  border-radius: 50%;
+  background: #fde8ec;
+  color: #c2001b;
+}
+
+.sc-toast__icon svg {
+  width: 1.3em;
+  height: 1.3em;
+}
+
+.sc-toast__text {
+  display: grid;
+  gap: 0.15em;
+  font-family: var(--home-font-display);
+}
+
+.sc-toast__title {
+  font-size: 1.15em;
+  font-weight: 800;
+}
+
+.sc-toast__meta {
+  color: #7a6d86;
+  font-size: 0.95em;
+}
+
+.sc-stars {
+  display: flex;
+  gap: 0.25em;
+  color: #f5b301;
+}
+
+.sc-stars svg {
+  width: 1.6em;
+  height: 1.6em;
+  fill: currentColor;
+}
+
+/* ---------- Scene: billing software ---------- */
+
+.sc-invoice {
+  position: absolute;
+  top: 2em;
+  left: 12em;
+  width: 31em;
+  height: 36em;
+  padding: 2em 2.2em;
+  border-radius: 1em;
+  background: #fff;
+  color: var(--home-ink);
+  font-family: var(--home-font-display);
+  box-shadow: 0 2em 4em rgb(0 0 0 / 0.45);
+  transform: rotate(-2deg);
+}
+
+.sc-invoice__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.2em;
+}
+
+.sc-invoice__title {
+  font-size: 1.7em;
+  font-weight: 800;
+}
+
+.sc-invoice__gst {
+  padding: 0.3em 0.8em;
+  border-radius: 0.4em;
+  background: #f3e8f5;
+  color: var(--home-purple);
+  font-size: 1.1em;
+  font-weight: 800;
+}
+
+.sc-invoice__row {
+  display: grid;
+  grid-template-columns: 1fr 2.5em 7em;
+  gap: 1em;
+  padding: 0.6em 0;
+  border-bottom: 1px solid #eee8f2;
+  font-size: 1.05em;
+}
+
+.sc-invoice__row > :not(:first-child) {
+  text-align: right;
+}
+
+.sc-invoice__row--labels {
+  color: #8a7f96;
+  font-size: 1em;
+  font-weight: 700;
+}
+
+.sc-invoice__sums {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.4em 1em;
+  margin-top: 0.9em;
+  color: #5b4d66;
+  font-size: 1em;
+}
+
+.sc-invoice__sums > :nth-child(even) {
+  text-align: right;
+}
+
+.sc-invoice__total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.7em;
+  padding-top: 0.6em;
+  border-top: 2px solid var(--home-ink);
+  font-size: 1.5em;
+  font-weight: 800;
+}
+
+.sc-invoice__stamp {
+  position: absolute;
+  right: 0.8em;
+  bottom: 0.5em;
+  padding: 0.15em 0.8em;
+  border: 0.12em solid #1f8f4e;
+  border-radius: 0.3em;
+  color: #1f8f4e;
+  font-size: 2.2em;
+  font-weight: 800;
+  transform: rotate(-12deg);
+}
+
+.sc-calc {
+  position: absolute;
+  top: 6em;
+  right: 7em;
+  display: grid;
+  place-items: center;
+  width: 7em;
+  height: 7em;
+  border-radius: 1.4em;
+  background: linear-gradient(145deg, #8b3f95, #c2001b);
+  color: #fff;
+  box-shadow: 0 1.5em 3em rgb(0 0 0 / 0.4);
+  transform: rotate(8deg);
+}
+
+.sc-calc svg {
+  width: 3.4em;
+  height: 3.4em;
+}
+
+/* ---------- Scene: ERP ---------- */
+
+/* Hub at (32, 20); modules at (12, 9), (52, 9), (12, 31), (52, 31): each link is 22.83em long. */
+.sc-erp__link {
+  position: absolute;
+  top: 20em;
+  left: 32em;
+  width: 22.83em;
+  border-top: 0.2em dashed rgb(255 255 255 / 0.35);
+  transform-origin: 0 0;
+}
+
+.sc-erp__link[data-corner="0"] { transform: rotate(208.81deg); }
+.sc-erp__link[data-corner="1"] { transform: rotate(331.19deg); }
+.sc-erp__link[data-corner="2"] { transform: rotate(151.19deg); }
+.sc-erp__link[data-corner="3"] { transform: rotate(28.81deg); }
+
+/* A wrapper as long as the link; moving it by 100% carries the dot from hub to module. */
+.sc-erp__pulse {
+  position: absolute;
+  top: -0.6em;
+  left: 0;
+  width: 100%;
+  height: 1em;
+  opacity: 0;
+}
+
+.sc-erp__pulse::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -0.5em;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background: #ff9fb5;
+  box-shadow: 0 0 1em #ff9fb5;
+}
+
+.sc-erp__hub {
+  position: absolute;
+  top: 20em;
+  left: 32em;
+  display: grid;
+  place-items: center;
+  width: 11em;
+  height: 11em;
+  margin: -5.5em 0 0 -5.5em;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 0.7em rgb(255 255 255 / 0.08), 0 2em 4em rgb(0 0 0 / 0.5);
+}
+
+.sc-erp__hub img {
+  width: 7.5em;
+  height: auto;
+  object-fit: contain;
+}
+
+.sc-erp__ring {
+  position: absolute;
+  inset: 0;
+  border: 0.2em solid #ff9fb5;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+/* Positions are in the stage's em, divided by the module's own larger font size. */
+.sc-erp__module {
+  --s: 1.4;
+  position: absolute;
+  top: calc(var(--y) * 1em / var(--s));
+  left: calc(var(--x) * 1em / var(--s));
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  width: 9em;
+  height: 3.4em;
+  margin: -1.7em 0 0 -4.5em;
+  padding: 0 1em;
+  border-radius: 0.8em;
+  background: #fff;
+  color: var(--home-ink);
+  font-family: var(--home-font-display);
+  font-size: calc(var(--s) * 1em);
+  font-weight: 800;
+  box-shadow: 0 1.2em 2.4em rgb(0 0 0 / 0.4);
+}
+
+.sc-erp__module[data-corner="0"] { --x: 12; --y: 9; }
+.sc-erp__module[data-corner="1"] { --x: 52; --y: 9; }
+.sc-erp__module[data-corner="2"] { --x: 12; --y: 31; }
+.sc-erp__module[data-corner="3"] { --x: 52; --y: 31; }
+
+.sc-erp__module svg {
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
+  color: #c2001b;
+}
+
+/* ---------- Search listing (SEO and ads scenes) ---------- */
+
+.sc-listing__site {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  min-width: 0;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.sc-listing__site > span:last-child {
+  display: grid;
+  min-width: 0;
+}
+
+.sc-listing__favicon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.2em;
+  height: 2.2em;
+  overflow: hidden;
+  border: 1px solid #e3e3e3;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.sc-listing__favicon img {
+  width: 85%;
+  height: auto;
+  object-fit: contain;
+}
+
+.sc-listing__name {
+  color: #202124;
+  font-size: 1.05em;
+}
+
+.sc-listing__crumb {
+  overflow: hidden;
+  color: #4d5156;
+  font-size: 0.9em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sc-listing__title {
+  display: block;
+  overflow: hidden;
+  color: #1a0dab;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1.35em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sc-listing__text {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #4d5156;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1em;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* ---------- Scene: SEO ---------- */
+
+.sc-serp {
+  position: absolute;
+  top: 4em;
+  left: 4em;
+  width: 39em;
+  height: 32em;
+  padding: 1.6em;
+  border-radius: 1em;
+  background: #fff;
+  color: #202124;
+  box-shadow: 0 2em 4em rgb(0 0 0 / 0.45);
+}
+
+.sc-serp__search {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  height: 3.2em;
+  padding: 0 1.2em;
+  border-radius: 2em;
+  box-shadow: 0 0.1em 0.6em rgb(32 33 36 / 0.2);
+}
+
+.sc-serp__search svg {
+  width: 1.5em;
+  height: 1.5em;
+  color: #9aa0a6;
+}
+
+.sc-serp__search span {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1.3em;
+}
+
+.sc-serp__results {
+  position: relative;
+  margin-top: 1.4em;
+}
+
+/* Our listing ends on top; the other results end one place below it. */
+.sc-serp__row {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: grid;
+  align-content: start;
+  gap: 0.5em;
+  height: 5.4em;
+  padding: 0.9em 1em;
+  border-radius: 0.8em;
+  transform: translateY(calc(11.8em + var(--pos, 0) * 6em));
+}
+
+.sc-serp__row--ours {
+  gap: 0.45em;
+  height: 11em;
+  padding: 1em 4.2em 1em 1.1em;
+  border: 1px solid #f6c4cf;
+  background: #fff5f7;
+  transform: none;
+}
+
+.sc-serp__rank {
+  position: absolute;
+  top: 1em;
+  right: 1em;
+  padding: 0.3em 0.7em;
+  border-radius: 2em;
+  background: #1f8f4e;
+  color: #fff;
+  font-family: var(--home-font-display);
+  font-size: 1.3em;
+  font-weight: 800;
+}
+
+.sc-traffic,
+.sc-chart {
+  position: absolute;
+  top: 8em;
+  right: 3.5em;
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  width: 15em;
+  height: 21em;
+  padding: 1.4em;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 1em;
+  background: #1e1330;
+  box-shadow: 0 2em 4em rgb(0 0 0 / 0.45);
+}
+
+.sc-traffic__label,
+.sc-chart__label {
+  color: rgb(255 255 255 / 0.8);
+  font-family: var(--home-font-display);
+  font-size: 1.2em;
+  font-weight: 700;
+}
+
+.sc-traffic__bars,
+.sc-chart__bars {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  gap: 0.6em;
+}
+
+.sc-traffic__bars span,
+.sc-chart__bars span {
+  flex: 1;
+  height: var(--h);
+  border-radius: 0.4em 0.4em 0 0;
+  background: linear-gradient(180deg, #ff9fb5, #c2001b);
+  transform-origin: bottom center;
+}
+
+/* ---------- Scene: social media ---------- */
+
+.sc-social__behind {
+  position: absolute;
+  top: 7em;
+  width: 15em;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 1em;
+  opacity: 0.6;
+  box-shadow: 0 1.5em 3em rgb(0 0 0 / 0.45);
+}
+
+.sc-social__behind[data-side="0"] {
+  left: 8em;
+  transform: rotate(-10deg);
+}
+
+.sc-social__behind[data-side="1"] {
+  left: 41em;
+  transform: rotate(10deg);
+}
+
+.sc-post {
+  position: absolute;
+  top: 2.5em;
+  left: 22em;
+  width: 20em;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 1.2em;
+  background: #000;
+  color: #f5f5f5;
+  box-shadow: 0 2em 4em rgb(0 0 0 / 0.55);
+}
+
+.sc-post__head {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.9em 1em;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1.1em;
+  font-weight: 700;
+}
+
+.sc-post__avatar {
+  display: grid;
+  place-items: center;
+  width: 2.4em;
+  height: 2.4em;
+  overflow: hidden;
+  border: 0.15em solid #d62976;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.sc-post__avatar img {
+  width: 85%;
+  height: auto;
+  object-fit: contain;
+}
+
+.sc-post__image {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+}
+
+.sc-post__burst {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  opacity: 0;
+}
+
+.sc-post__burst svg {
+  width: 7em;
+  height: 7em;
+  fill: currentColor;
+  filter: drop-shadow(0 0.4em 1em rgb(0 0 0 / 0.4));
+}
+
+.sc-post__actions {
+  display: flex;
+  gap: 1em;
+  padding: 0.9em 1em;
+}
+
+.sc-post__actions svg {
+  width: 1.7em;
+  height: 1.7em;
+}
+
+.sc-post__like {
+  color: #ff3040;
+  fill: currentColor;
+}
+
+.sc-hearts {
+  position: absolute;
+  right: 13em;
+  bottom: 6em;
+  width: 3em;
+  height: 3em;
+}
+
+.sc-hearts svg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 2.2em;
+  height: 2.2em;
+  color: #ff3040;
+  fill: currentColor;
+  opacity: 0;
+}
+
+/* ---------- Scene: Google & Meta Ads ---------- */
+
+.sc-ad {
+  position: absolute;
+  top: 6em;
+  left: 4em;
+  display: grid;
+  gap: 0.55em;
+  width: 38em;
+  padding: 1.8em;
+  border-radius: 1em;
+  background: #fff;
+  color: #202124;
+  box-shadow: 0 2em 4em rgb(0 0 0 / 0.45);
+}
+
+.sc-ad__sponsored {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1.1em;
+  font-weight: 700;
+}
+
+.sc-ad__extensions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em;
+  margin-top: 0.5em;
+}
+
+.sc-ad__extensions > span {
+  position: relative;
+  padding: 0.55em 1em;
+  border: 1px solid #dadce0;
+  border-radius: 2em;
+  color: #1a0dab;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1em;
+}
+
+.sc-ad__ripple {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3em;
+  height: 3em;
+  margin: -1.5em 0 0 -1.5em;
+  border-radius: 50%;
+  background: rgb(26 13 171 / 0.22);
+  opacity: 0;
+}
+
+/* Rests on the first link, where it clicks. */
+.sc-ad__cursor {
+  position: absolute;
+  right: 0.8em;
+  bottom: -1.6em;
+  width: 2.6em;
+  height: 2.6em;
+  color: var(--home-ink);
+  fill: #fff;
+}
+
+.sc-chart {
+  top: 6em;
+  width: 15em;
+  height: 24em;
+}
+
+/* ---------- Scene: video editing ---------- */
+
+/* An editing workspace: media bin, reel preview being colour graded, colour panel, timeline. */
+.sc-editor {
+  position: absolute;
+  inset: 2em;
+  display: grid;
+  grid-template-rows: 2.8em minmax(0, 1fr) 11.4em;
+  gap: 1em;
+  padding: 0 1.2em 1.2em;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 1em;
+  background: #120a1c;
+  color: #fff;
+  font-family: var(--home-font-display);
+  box-shadow: 0 2em 4em rgb(0 0 0 / 0.5);
+}
+
+.sc-editor__bar {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  margin: 0 -1.2em;
+  padding: 0 1.2em;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.sc-editor__lights {
+  display: flex;
+  gap: 0.45em;
+}
+
+.sc-editor__lights i {
+  width: 0.75em;
+  height: 0.75em;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+
+.sc-editor__lights i:nth-child(2) { background: #febc2e; }
+.sc-editor__lights i:nth-child(3) { background: #28c840; }
+
+.sc-editor__file {
+  flex: 1;
+  color: rgb(255 255 255 / 0.65);
+  font-size: 1em;
+}
+
+.sc-editor__export {
+  padding: 0.35em 1em;
+  border-radius: 2em;
+  background: var(--home-brand-gradient);
+  font-size: 0.95em;
+  font-weight: 700;
+}
+
+.sc-editor__main {
+  display: grid;
+  grid-template-columns: 9em minmax(0, 1fr) 14em;
+  gap: 1.2em;
+  min-height: 0;
+}
+
+.sc-editor__label {
+  color: rgb(255 255 255 / 0.55);
+  font-size: 0.9em;
+  font-weight: 700;
+}
+
+.sc-editor__media,
+.sc-editor__grade {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  min-height: 0;
+}
+
+.sc-editor__thumb {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 0.5em;
+}
+
+.sc-editor__preview {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2em;
+  border-radius: 0.8em;
+  background: #05030a;
+}
+
+.sc-editor__tag {
+  align-self: flex-start;
+  margin-top: 1em;
+  padding: 0.25em 0.7em;
+  border-radius: 2em;
+  background: rgb(255 255 255 / 0.1);
+  color: rgb(255 255 255 / 0.7);
+  font-size: 0.85em;
+  font-weight: 700;
+}
+
+.sc-editor__tag--edited {
+  background: #ff9fb5;
+  color: var(--home-plum);
+}
+
+.sc-reel {
+  position: relative;
+  height: 92%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 0.6em;
+}
+
+/* The same picture, flat and grey, as raw footage looks before grading. */
+.sc-reel__raw {
+  filter: grayscale(1) contrast(0.75) brightness(0.85);
+}
+
+.sc-reel__graded,
+.sc-reel__graded-inner {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* The sweep line on the edge of the graded part. */
+.sc-reel__graded::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 0.2em;
+  background: #fff;
+  box-shadow: 0 0 1em #fff;
+  opacity: 0;
+}
+
+.sc-reel__caption {
+  position: absolute;
+  right: 0;
+  bottom: 1.6em;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  gap: 0.35em;
+}
+
+.sc-reel__caption span {
+  padding: 0.15em 0.35em;
+  border-radius: 0.25em;
+  background: #fff;
+  color: var(--home-plum);
+  font-size: 1em;
+  font-weight: 800;
+}
+
+.sc-editor__done {
+  position: absolute;
+  right: 0.8em;
+  bottom: 0.8em;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.45em 0.8em;
+  border-radius: 2em;
+  background: #fff;
+  color: var(--home-ink);
+  font-size: 0.85em;
+  font-weight: 800;
+  box-shadow: 0 0.8em 1.6em rgb(0 0 0 / 0.4);
+}
+
+.sc-editor__check {
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  background: #1f8f4e;
+  color: #fff;
+  font-size: 0.85em;
+}
+
+.sc-slider {
+  display: grid;
+  gap: 0.5em;
+  padding: 0.7em 0.8em;
+  border-radius: 0.6em;
+  background: rgb(255 255 255 / 0.05);
+}
+
+.sc-slider__label {
+  color: rgb(255 255 255 / 0.8);
+  font-size: 0.9em;
+  font-weight: 700;
+}
+
+.sc-slider__track {
+  position: relative;
+  height: 0.35em;
+  border-radius: 0.2em;
+  background: linear-gradient(90deg, #3a2b4a, #ff9fb5);
+}
+
+/* As wide as the track; moving it by a percentage moves the knob along the track. */
+.sc-slider__knob {
+  position: absolute;
+  inset: 0;
+  transform: translateX(var(--to));
+}
+
+.sc-slider__knob span {
+  position: absolute;
+  top: 50%;
+  left: -0.6em;
+  width: 1.2em;
+  height: 1.2em;
+  margin-top: -0.6em;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0.2em 0.5em rgb(0 0 0 / 0.4);
+}
+
+.sc-timeline {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.2em minmax(0, 1fr);
+  grid-template-rows: 1.3fr 0.8fr 1fr;
+  gap: 0.5em 0.6em;
+  padding: 0.9em 1em;
+  border-radius: 0.8em;
+  background: #0b0612;
+  /* Ruler ticks along the top. */
+  background-image: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.12) 0 1px, transparent 1px 2.5em);
+  background-size: 100% 0.5em;
+  background-repeat: no-repeat;
+}
+
+.sc-timeline__name {
+  align-self: center;
+  color: rgb(255 255 255 / 0.5);
+  font-size: 0.85em;
+  font-weight: 700;
+}
+
+.sc-timeline__track {
+  display: flex;
+  gap: 0.35em;
+  min-width: 0;
+}
+
+.sc-timeline__clip {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  border: 0.15em solid #e3b5ec;
+  border-radius: 0.45em;
+}
+
+.sc-timeline__clip:nth-child(1) { flex: 1.3; }
+.sc-timeline__clip:nth-child(2) { flex: 0.8; }
+
+.sc-timeline__text {
+  display: flex;
+  align-items: center;
+  width: 55%;
+  margin-left: 22%;
+  padding: 0 0.8em;
+  border-radius: 0.45em;
+  background: linear-gradient(90deg, #8b3f95, #c2001b);
+  font-size: 0.85em;
+  font-weight: 700;
+  white-space: nowrap;
+  transform-origin: left center;
+}
+
+.sc-timeline__track--audio {
+  align-items: center;
+  gap: 0.2em;
+}
+
+.sc-timeline__track--audio span {
+  flex: 1;
+  height: var(--h);
+  border-radius: 0.2em;
+  background: #ff9fb5;
+  opacity: 0.8;
+}
+
+/* As wide as the tracks; moving it by 100% carries the playhead across. */
+.sc-timeline__head {
+  position: absolute;
+  top: 0.3em;
+  right: 1em;
+  bottom: 0.3em;
+  left: 3.8em;
+  pointer-events: none;
+}
+
+.sc-timeline__head span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -0.1em;
+  width: 0.2em;
+  border-radius: 0.2em;
+  background: #fff;
+  box-shadow: 0 0 0.8em #fff;
+}
+
+/* ---------- Motion ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The list replays its entrance when the lane changes. */
+  .svc__list > li {
+    animation: sc-slide-in 500ms var(--home-ease-out) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+
+  /* Scene animations wait while the section is off-screen. */
+  .svc[data-onscreen="false"] .sc *,
+  .svc[data-onscreen="false"] .sc *::before {
+    animation-play-state: paused !important;
+  }
+
+  /* Web: three real sites play through; the claims pop in. */
+  .sc[data-active="true"] .sc-browser { animation: sc-rise 600ms var(--home-ease-out) both; }
+  .sc[data-active="true"] .sc-web__shot:not(:first-child) {
+    animation: sc-page-in 700ms var(--home-ease-out) both;
+    animation-delay: calc(var(--n) * 2200ms);
+  }
+  .sc[data-active="true"] .sc-browser__url span {
+    animation:
+      sc-show 300ms ease both,
+      sc-hide 300ms ease forwards;
+    animation-delay: calc(var(--n) * 2200ms), calc((var(--n) + 1) * 2200ms);
+  }
+  .sc[data-active="true"] .sc-browser__url span[data-last="true"] {
+    animation: sc-show 300ms ease both;
+    animation-delay: calc(var(--n) * 2200ms);
+  }
+  .sc[data-active="true"] .sc-web__feature {
+    animation: sc-pop 500ms var(--home-ease-out) both;
+    animation-delay: calc(900ms + var(--i) * 350ms);
+  }
+
+  /* App: the phone rises and scrolls; notifications pop in. */
+  .sc[data-active="true"] .sc-phone { animation: sc-rise 700ms var(--home-ease-out) both; }
+  .sc[data-active="true"] .sc-phone--back { animation: sc-fan 900ms var(--home-ease-out) 200ms both; }
+  .sc[data-active="true"] .sc-appui__card { animation: sc-pop 600ms var(--home-ease-out) 700ms both; }
+  .sc[data-active="true"] .sc-appui__row {
+    animation: sc-rise 450ms var(--home-ease-out) both;
+    animation-delay: calc(1000ms + var(--i) * 180ms);
+  }
+  .sc[data-active="true"] .sc-toast--one { animation: sc-pop 600ms var(--home-ease-out) 1400ms both; }
+  .sc[data-active="true"] .sc-toast--two { animation: sc-pop 600ms var(--home-ease-out) 2600ms both; }
+  .sc[data-active="true"] .sc-stars svg { animation: sc-pop 400ms var(--home-ease-out) both; }
+  .sc[data-active="true"] .sc-stars svg:nth-child(1) { animation-delay: 2900ms; }
+  .sc[data-active="true"] .sc-stars svg:nth-child(2) { animation-delay: 3000ms; }
+  .sc[data-active="true"] .sc-stars svg:nth-child(3) { animation-delay: 3100ms; }
+  .sc[data-active="true"] .sc-stars svg:nth-child(4) { animation-delay: 3200ms; }
+  .sc[data-active="true"] .sc-stars svg:nth-child(5) { animation-delay: 3300ms; }
+
+  /* Billing: lines are added, the total lands, the invoice is stamped paid. */
+  .sc[data-active="true"] .sc-invoice { animation: sc-rise-tilted 700ms var(--home-ease-out) both; }
+  .sc[data-active="true"] .sc-invoice__row {
+    animation: sc-rise 450ms var(--home-ease-out) both;
+    animation-delay: calc(800ms + var(--i) * 350ms);
+  }
+  .sc[data-active="true"] .sc-invoice__sums { animation: sc-rise 450ms var(--home-ease-out) 2300ms both; }
+  .sc[data-active="true"] .sc-invoice__total { animation: sc-rise 450ms var(--home-ease-out) 2600ms both; }
+  .sc[data-active="true"] .sc-invoice__stamp { animation: sc-stamp 500ms cubic-bezier(0.3, 1.4, 0.5, 1) 3300ms both; }
+  .sc[data-active="true"] .sc-calc { animation: sc-float 3s ease-in-out 600ms infinite alternate; }
+
+  /* ERP: modules connect to the hub and data flows between them. */
+  .sc[data-active="true"] .sc-erp__hub { animation: sc-pop 600ms var(--home-ease-out) both; }
+  .sc[data-active="true"] .sc-erp__ring { animation: sc-ring 2200ms ease-out 800ms infinite; }
+  .sc[data-active="true"] .sc-erp__link { animation: sc-fade 600ms ease 500ms both; }
+  .sc[data-active="true"] .sc-erp__module { animation: sc-pop 550ms var(--home-ease-out) both; }
+  .sc[data-active="true"] .sc-erp__module[data-corner="0"] { animation-delay: 700ms; }
+  .sc[data-active="true"] .sc-erp__module[data-corner="1"] { animation-delay: 850ms; }
+  .sc[data-active="true"] .sc-erp__module[data-corner="2"] { animation-delay: 1000ms; }
+  .sc[data-active="true"] .sc-erp__module[data-corner="3"] { animation-delay: 1150ms; }
+  .sc[data-active="true"] .sc-erp__pulse { animation: sc-flow 1600ms ease-in-out infinite; }
+  .sc[data-active="true"] .sc-erp__link[data-corner="0"] .sc-erp__pulse { animation-delay: 1400ms; }
+  .sc[data-active="true"] .sc-erp__link[data-corner="1"] .sc-erp__pulse { animation-delay: 1800ms; animation-direction: reverse; }
+  .sc[data-active="true"] .sc-erp__link[data-corner="2"] .sc-erp__pulse { animation-delay: 2200ms; animation-direction: reverse; }
+  .sc[data-active="true"] .sc-erp__link[data-corner="3"] .sc-erp__pulse { animation-delay: 2600ms; }
+
+  /* SEO: our listing climbs past the others to the top, and traffic grows. */
+  .sc[data-active="true"] .sc-serp { animation: sc-rise 600ms var(--home-ease-out) both; }
+  .sc[data-active="true"] .sc-serp__row { animation: sc-make-room 1400ms var(--home-ease-out) 1000ms both; }
+  .sc[data-active="true"] .sc-serp__row--ours { animation: sc-climb 1400ms var(--home-ease-out) 1000ms both; }
+  .sc[data-active="true"] .sc-serp__rank { animation: sc-pop 500ms var(--home-ease-out) 2400ms both; }
+  .sc[data-active="true"] .sc-traffic { animation: sc-rise 600ms var(--home-ease-out) 300ms both; }
+  .sc[data-active="true"] .sc-traffic__bars span {
+    animation: sc-grow-up 700ms var(--home-ease-out) both;
+    animation-delay: calc(2400ms + var(--i) * 120ms);
+  }
+
+  /* Social: the post lands, gets a double-tap like, and hearts float up. */
+  .sc[data-active="true"] .sc-post { animation: sc-rise 700ms var(--home-ease-out) both; }
+  .sc[data-active="true"] .sc-social__behind[data-side="0"] { animation: sc-fan-left 900ms var(--home-ease-out) 200ms both; }
+  .sc[data-active="true"] .sc-social__behind[data-side="1"] { animation: sc-fan-right 900ms var(--home-ease-out) 200ms both; }
+  .sc[data-active="true"] .sc-post__burst { animation: sc-burst 1000ms var(--home-ease-out) 1500ms both; }
+  .sc[data-active="true"] .sc-post__like { animation: sc-pop 450ms var(--home-ease-out) 1700ms both; }
+  .sc[data-active="true"] .sc-hearts svg {
+    animation: sc-heart 2400ms ease-out infinite;
+    animation-delay: calc(2000ms + var(--i) * 450ms);
+  }
+  .sc-hearts svg:nth-child(even) { --dx: -3em; }
+  .sc-hearts svg:nth-child(odd) { --dx: 2.5em; }
+
+  /* Ads: the cursor clicks the ad, and enquiries climb. */
+  .sc[data-active="true"] .sc-ad { animation: sc-rise 600ms var(--home-ease-out) both; }
+  .sc[data-active="true"] .sc-ad__cta { animation: sc-press 300ms ease 1900ms both; }
+  .sc[data-active="true"] .sc-ad__cta .sc-ad__cursor { animation: sc-cursor 1300ms var(--home-ease-out) 600ms both; }
+  .sc[data-active="true"] .sc-ad__ripple { animation: sc-ripple 800ms ease-out 1900ms both; }
+  .sc[data-active="true"] .sc-chart { animation: sc-rise 600ms var(--home-ease-out) 300ms both; }
+  .sc[data-active="true"] .sc-chart__bars span {
+    animation: sc-grow-up 700ms var(--home-ease-out) both;
+    animation-delay: calc(2200ms + var(--i) * 120ms);
+  }
+
+  /* Video: clips land, the reel is colour graded, captions appear, it plays and is ready to post. */
+  .sc[data-active="true"] .sc-editor { animation: sc-rise 600ms var(--home-ease-out) both; }
+  .sc[data-active="true"] .sc-editor__thumb {
+    animation: sc-pop 450ms var(--home-ease-out) both;
+    animation-delay: calc(300ms + var(--i) * 150ms);
+  }
+  .sc[data-active="true"] .sc-timeline__clip {
+    animation: sc-drop 500ms var(--home-ease-out) both;
+    animation-delay: calc(700ms + var(--i) * 200ms);
+  }
+  .sc[data-active="true"] .sc-reel__graded { animation: sc-uncover 1600ms ease-in-out 1500ms both; }
+  .sc[data-active="true"] .sc-reel__graded-inner { animation: sc-hold 1600ms ease-in-out 1500ms both; }
+  .sc[data-active="true"] .sc-reel__graded::after { animation: sc-flash 1600ms ease-in-out 1500ms both; }
+  .sc[data-active="true"] .sc-editor__tag--edited { animation: sc-pop 400ms var(--home-ease-out) 3100ms both; }
+  .sc[data-active="true"] .sc-slider__knob { animation: sc-slide 1600ms ease-in-out 1500ms both; }
+  .sc[data-active="true"] .sc-timeline__text { animation: sc-stretch 600ms var(--home-ease-out) 3200ms both; }
+  .sc[data-active="true"] .sc-reel__caption span {
+    animation: sc-pop 400ms var(--home-ease-out) both;
+    animation-delay: calc(3300ms + var(--i) * 250ms);
+  }
+  .sc[data-active="true"] .sc-timeline__track--audio { animation: sc-fade 600ms ease 1100ms both; }
+  .sc[data-active="true"] .sc-timeline__head { animation: sc-play 4000ms linear 1200ms both; }
+  .sc[data-active="true"] .sc-editor__export { animation: sc-press 300ms ease 5000ms both; }
+  .sc[data-active="true"] .sc-editor__done { animation: sc-pop 500ms var(--home-ease-out) 5300ms both; }
+}
+
+@keyframes sc-slide-in {
+  from { opacity: 0; transform: translateX(1.5rem); }
+}
+
+@keyframes sc-rise {
+  from { opacity: 0; transform: translateY(1.5em); }
+}
+
+@keyframes sc-rise-tilted {
+  from { opacity: 0; transform: translateY(2em) rotate(-2deg); }
+  to { transform: rotate(-2deg); }
+}
+
+@keyframes sc-fade {
+  from { opacity: 0; }
+}
+
+@keyframes sc-pop {
+  0% { opacity: 0; transform: scale(0.6); }
+  60% { opacity: 1; transform: scale(1.06); }
+  100% { transform: none; }
+}
+
+@keyframes sc-page-in {
+  from { transform: translateX(100%); }
+}
+
+@keyframes sc-show {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes sc-hide {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes sc-grow-up {
+  from { transform: scaleY(0); }
+}
+
+@keyframes sc-fan {
+  from { opacity: 0; transform: rotate(0deg); }
+}
+
+@keyframes sc-fan-left {
+  from { opacity: 0; transform: translateX(10em) rotate(0deg); }
+}
+
+@keyframes sc-fan-right {
+  from { opacity: 0; transform: translateX(-10em) rotate(0deg); }
+}
+
+@keyframes sc-stamp {
+  from { opacity: 0; transform: rotate(-12deg) scale(2.4); }
+  to { opacity: 1; transform: rotate(-12deg) scale(1); }
+}
+
+@keyframes sc-float {
+  from { transform: rotate(8deg) translateY(0); }
+  to { transform: rotate(4deg) translateY(-1em); }
+}
+
+@keyframes sc-ring {
+  from { opacity: 0.8; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.7); }
+}
+
+@keyframes sc-flow {
+  0% { opacity: 0; transform: translateX(0); }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(100%); }
+}
+
+@keyframes sc-make-room {
+  from { transform: translateY(calc(var(--pos, 0) * 6em)); }
+}
+
+@keyframes sc-climb {
+  from { transform: translateY(12em); }
+}
+
+@keyframes sc-burst {
+  0% { opacity: 0; transform: scale(0.3); }
+  30% { opacity: 1; transform: scale(1.12); }
+  65% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+@keyframes sc-heart {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx, 0), -14em) scale(1.2); }
+}
+
+@keyframes sc-cursor {
+  from { opacity: 0; transform: translate(14em, 9em); }
+  30% { opacity: 1; }
+}
+
+@keyframes sc-press {
+  50% { transform: scale(0.94); }
+}
+
+@keyframes sc-ripple {
+  0% { opacity: 0.9; transform: scale(0.2); }
+  100% { opacity: 0; transform: scale(4); }
+}
+
+@keyframes sc-drop {
+  from { opacity: 0; transform: translateY(-1.5em); }
+}
+
+@keyframes sc-uncover {
+  from { transform: translateX(-100%); }
+}
+
+@keyframes sc-hold {
+  from { transform: translateX(100%); }
+}
+
+@keyframes sc-flash {
+  0%, 100% { opacity: 0; }
+  10%, 90% { opacity: 1; }
+}
+
+@keyframes sc-slide {
+  from { transform: translateX(var(--from)); }
+}
+
+@keyframes sc-stretch {
+  from { opacity: 0; transform: scaleX(0); }
+}
+
+@keyframes sc-play {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
+}

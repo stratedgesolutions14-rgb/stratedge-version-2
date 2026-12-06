@@ -1,0 +1,1179 @@
+/*
+ * The home hero (EdgeHero.tsx): two halves and a draggable edge.
+ *
+ * `--edge` (0–1, set by useEdgeDrag) is the edge's position. Three elements
+ * move with it, all by transform only:
+ *   .edge-clip              slides right by --edge, clipping the marketing half
+ *   .edge-world--marketing  slides back left by the same amount, so it stays put
+ *   .edge-track             carries the handle
+ * Below 900px the halves stack and the edge is not used.
+ */
+
+.edge-hero {
+  --edge-software-bg: #110a1d;
+  --edge-lilac: #e3b5ec;       /* on software bg: 11:1 */
+  --edge-cream: #fff4e8;
+  --edge-marketing-bg: #2a0614; /* the same deep night as the software half, in wine */
+  --edge-display-font: var(--primary-font), sans-serif;
+  position: relative;
+  background: var(--edge-software-bg);
+  color: #fff;
+}
+
+.edge-hero :focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.edge-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Freeze looping animations while the hero is scrolled away. */
+.edge-hero[data-onscreen="false"] * {
+  animation-play-state: paused;
+}
+
+.edge {
+  --gutter: max(1.25rem, calc((100% - 1240px) / 2));
+  position: relative;
+  overflow: hidden;
+}
+
+.edge-world {
+  position: relative;
+  isolation: isolate; /* keeps each half's layers inside it, so the top half really covers the bottom one */
+  overflow: hidden;
+}
+
+/* ---------- Software half ---------- */
+
+.edge-world--software {
+  background: var(--edge-software-bg);
+}
+
+/* ---------- Photos behind each half ---------- */
+
+.edge-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.edge-photo img {
+  object-fit: cover;
+}
+
+/* Dark where the copy sits, opening up towards the part hidden under the other half. */
+.edge-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.edge-photo--software img {
+  object-position: 70% 40%;
+}
+
+.edge-photo--software::after {
+  background:
+    linear-gradient(90deg, rgb(17 10 29 / 0.96) 0%, rgb(17 10 29 / 0.88) 38%, rgb(30 12 50 / 0.45) 68%, rgb(30 12 50 / 0.3) 100%),
+    radial-gradient(60% 70% at 10% 100%, rgb(139 63 149 / 0.5), transparent 70%);
+}
+
+/* Mirror of the software photo: crimson and dark behind the copy on the right, opening up to the left. */
+.edge-photo--marketing img {
+  object-position: 35% 45%;
+}
+
+.edge-photo--marketing::after {
+  background:
+    linear-gradient(270deg, rgb(42 6 20 / 0.96) 0%, rgb(42 6 20 / 0.88) 38%, rgb(72 8 32 / 0.5) 68%, rgb(72 8 32 / 0.34) 100%),
+    radial-gradient(60% 70% at 90% 100%, rgb(251 7 30 / 0.4), transparent 70%);
+}
+
+@media (max-width: 899px) {
+  /* Stacked on phones: copy first, then the frame. */
+  .edge-world {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .edge-showcase {
+    order: 1;
+  }
+
+  .edge-photo--software::after {
+    background: linear-gradient(180deg, rgb(17 10 29 / 0.9), rgb(30 12 50 / 0.7));
+  }
+
+  .edge-photo--marketing::after {
+    background: linear-gradient(180deg, rgb(42 6 20 / 0.92), rgb(72 8 32 / 0.72));
+  }
+}
+
+/* Warm light on the marketing half, strongest where its frame sits. */
+.edge-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(38% 50% at 25% 45%, rgb(251 7 30 / 0.22), transparent 70%),
+    radial-gradient(45% 55% at 18% 95%, rgb(139 63 149 / 0.25), transparent 70%);
+  pointer-events: none;
+}
+
+/* ---------- The showcase frame (software half) ---------- */
+
+.edge-showcase {
+  position: relative;
+  z-index: 1;
+  margin: 0 1.25rem 2.5rem;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 14px;
+  background: #1d1230;
+  box-shadow: 0 40px 90px rgb(0 0 0 / 0.55);
+}
+
+.edge-showcase__bar {
+  display: flex;
+  align-items: center;
+  padding: 0.6rem 0.85rem;
+}
+
+.edge-showcase__lights {
+  display: flex;
+  flex: none;
+  gap: 0.35rem;
+}
+
+.edge-showcase__bar {
+  gap: 0.85rem;
+}
+
+.edge-showcase__address {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  color: rgb(255 255 255 / 0.7);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.edge-showcase__lights > span {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+
+.edge-showcase__lights > span:nth-child(2) { background: #febc2e; }
+.edge-showcase__lights > span:nth-child(3) { background: #28c840; }
+
+.edge-showcase__screen {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #fff;
+}
+
+.edge-showcase__screen .edge-showcase__image {
+  object-fit: cover;
+  object-position: top;
+  opacity: 0;
+  transform: scale(1.04);
+  transition:
+    opacity 600ms ease,
+    transform 1200ms var(--home-ease-out);
+}
+
+.edge-showcase__screen .edge-showcase__image[data-active="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+.edge-showcase__caption {
+  padding: 0.7rem 0.9rem 0.8rem;
+  color: rgb(255 255 255 / 0.75);
+  font-size: 0.85rem;
+}
+
+.edge-showcase__caption strong {
+  color: #fff;
+}
+
+/* The marketing frame takes its colours from the crimson half it sits on. */
+.edge-showcase--marketing {
+  background: #33081a;
+  box-shadow: 0 40px 90px rgb(0 0 0 / 0.55);
+}
+
+.edge-showcase--marketing .edge-showcase__address {
+  background: rgb(255 214 224 / 0.12);
+  color: rgb(255 236 241 / 0.8);
+}
+
+.edge-showcase--marketing .edge-showcase__caption {
+  color: rgb(255 236 241 / 0.8);
+}
+
+/* ---------- Marketing half ---------- */
+
+.edge-world--marketing {
+  background: var(--edge-marketing-bg);
+}
+
+.edge-curves {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.edge-curves path {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.1);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.edge-curves path:first-child {
+  stroke: rgb(255 120 140 / 0.35);
+  stroke-width: 2;
+}
+
+/* ---------- Copy on each half ---------- */
+
+.edge-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 3rem 1.25rem;
+}
+
+.edge-tag {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.5rem;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.edge-tag svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.edge-copy--software .edge-tag {
+  color: var(--edge-lilac);
+}
+
+.edge-title {
+  font-family: var(--edge-display-font);
+  font-size: clamp(2.75rem, 1.2rem + 3.4vw, 5rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.edge-lead {
+  display: block;
+  margin-bottom: 0.18em;
+  font-size: 0.55em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.edge-copy--software .edge-lead {
+  color: var(--edge-lilac);
+}
+
+.edge-copy--marketing .edge-lead {
+  color: var(--edge-cream);
+}
+
+.edge-words {
+  display: grid;
+}
+
+.edge-word {
+  grid-area: 1 / 1;
+  align-self: end;
+  opacity: 0;
+  transform: translateY(0.35em);
+  transition:
+    opacity 450ms ease,
+    transform 600ms var(--home-ease-out);
+}
+
+.edge-word[data-active="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+.edge-copy--marketing .edge-word {
+  color: var(--edge-cream);
+}
+
+.edge-slides {
+  display: grid;
+}
+
+.edge-slide {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  opacity: 0;
+  transform: translateY(0.5rem);
+  transition:
+    opacity 450ms ease,
+    transform 600ms var(--home-ease-out);
+  pointer-events: none;
+}
+
+.edge-slide[data-active="true"] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.edge-text {
+  max-width: 40ch;
+  color: rgb(255 255 255 / 0.85);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.edge-copy--marketing .edge-text {
+  color: rgb(255 255 255 / 0.94);
+}
+
+.edge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.5rem;
+}
+
+.edge-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3.1rem;
+  padding: 0 1.5rem;
+  border-radius: 999px;
+  font-family: var(--edge-display-font);
+  font-size: 1.02rem;
+  font-weight: 700;
+  transition: transform 200ms var(--home-ease-out);
+}
+
+.edge-btn:hover {
+  transform: translateY(-2px);
+}
+
+.edge-btn--software {
+  background: var(--edge-lilac);
+  color: #1a0b2a;
+}
+
+.edge-btn--marketing {
+  background: #fff;
+  color: #8e0a2c;
+}
+
+.edge-link {
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+}
+
+/* ---------- The edge handle ---------- */
+
+.edge-track {
+  display: none;
+}
+
+.edge-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 3.5rem;
+  cursor: ew-resize;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.edge-handle:focus-visible {
+  outline: none;
+}
+
+.edge-handle::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: linear-gradient(transparent, #fff 12%, #fff 88%, transparent);
+  box-shadow: 0 0 20px rgb(255 255 255 / 0.55);
+}
+
+.edge-knob {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: #fff;
+  color: #1a0b2a;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+  transition: transform 200ms var(--home-ease-out);
+}
+
+.edge-knob svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.edge-handle:hover .edge-knob,
+.edge-handle:active .edge-knob {
+  transform: scale(1.08);
+}
+
+.edge-handle:focus-visible .edge-knob {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
+.edge-hint {
+  position: relative;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #1a0b2a;
+  font-size: 0.75rem;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: opacity 300ms ease;
+}
+
+.edge[data-touched="true"] .edge-hint {
+  opacity: 0;
+}
+
+/* ---------- Carousel controls ---------- */
+
+.edge-controls {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.75rem 1.25rem 1rem;
+  background: rgb(12 6 20 / 0.92);
+}
+
+.edge-control {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 180ms var(--home-ease-out);
+}
+
+.edge-control:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.edge-control:active {
+  transform: scale(0.92);
+}
+
+.edge-control svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.edge-controls__label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  min-width: 0;
+  margin-left: 0.6rem;
+  overflow: hidden;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.edge-controls__count {
+  color: rgb(255 255 255 / 0.6);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.edge-controls__progress {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 0.4rem;
+  left: 1.25rem;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.15);
+}
+
+.edge-controls__fill {
+  display: block;
+  height: 100%;
+  background: #fff;
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation-name: edge-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  will-change: transform;
+}
+
+@keyframes edge-progress {
+  to { transform: scaleX(1); }
+}
+
+/*
+ * The controls are not shown: the slides change on their own and pause on
+ * hover. They stay in the page, though. Their progress bar times each slide,
+ * and keyboard users tab onto them to pause or change slides, so they appear
+ * while one of them has focus.
+ */
+.edge-controls:not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Desktop: the split ---------- */
+
+@media (min-width: 900px) {
+  .edge {
+    height: clamp(640px, calc(100svh - 80px), 860px);
+  }
+
+  .edge-world {
+    position: absolute;
+    inset: 0;
+  }
+
+  .edge-clip {
+    position: absolute;
+    inset: 0;
+    isolation: isolate;
+    overflow: hidden;
+    transform: translateX(calc(var(--edge) * 100%));
+    will-change: transform;
+  }
+
+  .edge-world--marketing {
+    transform: translateX(calc(var(--edge) * -100%));
+    will-change: transform;
+  }
+
+  .edge-track {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    transform: translateX(calc(var(--edge) * 100%));
+    will-change: transform;
+  }
+
+  /*
+   * Each frame sits inside the strip the edge can uncover, so dragging it all
+   * the way shows the whole picture at any width. The edge stops at 7% / 93%
+   * (useEdgeDrag) and its knob is 3.5rem wide, so a strip runs from 2.5rem past
+   * that stop to 1.5rem over the middle (the other half's copy starts 3.5rem
+   * past it). 1.5rem of the width is spare for the tilt, which enlarges the
+   * frame's near side.
+   * Software: 50% - 1.5rem to 93% - 2.5rem.  Marketing: 7% + 2.5rem to 50% + 1.5rem.
+   */
+  .edge-showcase {
+    position: absolute;
+    top: 50%;
+    left: calc(71.5% - 2rem);
+    width: min(34rem, calc(43% - 2.5rem));
+    margin: 0;
+    transform: translate(-50%, -50%) perspective(1600px) rotateY(-12deg) rotateX(3deg);
+  }
+
+  .edge-showcase--marketing {
+    left: calc(28.5% + 2rem);
+    transform: translate(-50%, -50%) perspective(1600px) rotateY(12deg) rotateX(3deg);
+  }
+
+  .edge-copy {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    justify-content: center;
+    width: min(33rem, calc(50% - var(--gutter) - 3.5rem));
+    padding: 0;
+  }
+
+  .edge-copy--software {
+    left: var(--gutter);
+  }
+
+  .edge-copy--marketing {
+    right: var(--gutter);
+  }
+
+  .edge-controls {
+    position: absolute;
+    bottom: 1.5rem;
+    left: 50%;
+    max-width: calc(100% - 2rem);
+    padding: 0.5rem 1.25rem 0.75rem 0.5rem;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 999px;
+    transform: translateX(-50%);
+  }
+
+  .edge-controls__label {
+    min-width: 16rem;
+  }
+}
+
+/* ---------- Motion ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The photos drift very slowly, like a held camera. */
+  .edge-photo img {
+    animation: edge-drift 24s ease-in-out infinite alternate;
+  }
+
+  /* Small signs of life on the marketing pages, replayed each time a page comes up. */
+  .mb-page[data-active="true"] .mb-result--ours {
+    animation: edge-rise 700ms var(--home-ease-out) 300ms both;
+  }
+
+  .mb-page[data-active="true"] .mb-social__post {
+    animation: edge-pop 500ms var(--home-ease-out) both;
+    animation-delay: calc(var(--i, 0) * 90ms + 300ms);
+  }
+
+  .mb-page[data-active="true"] .mb-video__bar > span {
+    animation: edge-play 6s linear both;
+  }
+
+  .mb-page[data-active="true"] .mb-video__play {
+    animation: edge-pulse 2s ease-in-out infinite;
+  }
+
+  /* The knob nudges sideways until someone moves the edge. */
+  .edge:not([data-touched="true"]) .edge-knob svg {
+    animation: edge-nudge 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes edge-drift {
+  from { transform: scale(1.06); }
+  to { transform: scale(1.12) translate3d(-1.5%, -1%, 0); }
+}
+
+@keyframes edge-pop {
+  from { opacity: 0; transform: scale(0.85); }
+}
+
+@keyframes edge-rise {
+  from { opacity: 0; transform: translateY(1.5em); }
+}
+
+@keyframes edge-play {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes edge-pulse {
+  50% { transform: scale(1.08); }
+}
+
+@keyframes edge-nudge {
+  50% { transform: translateX(3px); }
+}
+
+
+/* ---------- Marketing pages inside the frame (MarketingBrowser.tsx) ---------- */
+
+/*
+ * Drawn in em; the em follows the frame's width, so each page scales like a
+ * screenshot. A page is about 64em wide and 36em tall.
+ */
+.mb-screen {
+  container-type: inline-size;
+  background: #fff;
+}
+
+.mb-page {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  background: #fff;
+  color: #202124;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1.7cqi;
+  line-height: 1.4;
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.mb-page[data-active="true"] {
+  opacity: 1;
+}
+
+.mb-page img {
+  object-fit: cover;
+}
+
+.mb-line {
+  display: block;
+  width: 92%;
+  height: 0.7em;
+  border-radius: 1em;
+  background: #e8eaed;
+}
+
+.mb-line--short { width: 30%; }
+.mb-line--mid { width: 70%; }
+.mb-line--title { width: 55%; height: 1em; background: #d2d7f0; }
+
+/* Search results */
+
+.mb-search {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1em;
+  padding: 1.6em 3em;
+}
+
+.mb-search__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  width: 70%;
+  padding: 0.75em 1.3em;
+  border-radius: 2em;
+  box-shadow: 0 0.1em 0.5em rgb(32 33 36 / 0.25);
+  font-size: 1.1em;
+}
+
+.mb-search__bar svg {
+  width: 1.2em;
+  height: 1.2em;
+  color: #5f6368;
+}
+
+.mb-search__bar .mb-search__mic {
+  margin-left: auto;
+  color: #4285f4;
+}
+
+.mb-search__tabs {
+  display: flex;
+  gap: 2em;
+  padding-bottom: 0.6em;
+  border-bottom: 1px solid #ebebeb;
+  color: #5f6368;
+  font-size: 0.95em;
+}
+
+.mb-search__tabs [data-current="true"] {
+  color: #1a73e8;
+  font-weight: 700;
+}
+
+.mb-result {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+  width: 72%;
+}
+
+.mb-result--ours {
+  position: relative;
+}
+
+/* A soft highlight so the eye lands on our listing. */
+.mb-result--ours::before {
+  content: "";
+  position: absolute;
+  inset: -0.8em -1em;
+  z-index: -1;
+  border-radius: 0.8em;
+  background: #fff6f8;
+  box-shadow: 0 0 0 0.15em rgb(194 0 27 / 0.25);
+}
+
+.mb-result--other {
+  gap: 0.6em;
+  opacity: 0.8;
+}
+
+.mb-result__sponsored {
+  font-size: 0.95em;
+  font-weight: 700;
+}
+
+.mb-result__site {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+}
+
+.mb-result__favicon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.2em;
+  height: 2.2em;
+  overflow: hidden;
+  border: 1px solid #dadce0;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.mb-result__favicon img {
+  width: 85%;
+  height: auto;
+  object-fit: contain;
+}
+
+.mb-result__name {
+  display: block;
+  font-size: 0.95em;
+}
+
+.mb-result__crumb {
+  display: block;
+  color: #4d5156;
+  font-size: 0.85em;
+}
+
+.mb-result__title {
+  color: #1a0dab;
+  font-size: 1.55em;
+  line-height: 1.25;
+}
+
+.mb-result__text {
+  color: #4d5156;
+  font-size: 1em;
+  line-height: 1.55;
+}
+
+.mb-result__sitelinks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5em 2em;
+  margin-top: 0.4em;
+}
+
+.mb-result__sitelinks span {
+  color: #1a0dab;
+  font-size: 1.1em;
+}
+
+.mb-result__extensions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em;
+  margin-top: 0.4em;
+}
+
+.mb-result__extensions span {
+  padding: 0.45em 1em;
+  border: 1px solid #dadce0;
+  border-radius: 2em;
+  color: #1a0dab;
+  font-size: 0.95em;
+}
+
+/* Profile page, in Instagram's dark mode like the real page */
+
+.mb-page[data-kind="social"] {
+  background: #000;
+  color: #f5f5f5;
+}
+
+.mb-social {
+  padding: 2em 6em;
+}
+
+.mb-social__head {
+  display: flex;
+  align-items: center;
+  gap: 3.5em;
+  padding-bottom: 1.6em;
+  border-bottom: 1px solid #262626;
+}
+
+.mb-social__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 8em;
+  height: 8em;
+  padding: 0.3em;
+  border-radius: 50%;
+  background: conic-gradient(from 200deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5, #feda75);
+}
+
+.mb-social__avatar img {
+  width: 100%;
+  height: 100%;
+  padding: 1em;
+  border: 0.3em solid #000;
+  border-radius: 50%;
+  background: #fff;
+  object-fit: contain;
+}
+
+.mb-social__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+}
+
+.mb-social__handle {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  font-size: 1.4em;
+}
+
+.mb-social__follow,
+.mb-social__message {
+  padding: 0.35em 1em;
+  border-radius: 0.5em;
+  font-size: 0.65em;
+  font-weight: 700;
+}
+
+.mb-social__follow {
+  background: #0095f6;
+  color: #fff;
+}
+
+.mb-social__message {
+  background: #363636;
+}
+
+.mb-social__name {
+  font-weight: 700;
+}
+
+.mb-social__bio {
+  max-width: 34em;
+  color: #a8a8a8;
+}
+
+.mb-social__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.3em;
+  margin-top: 0.3em;
+}
+
+.mb-social__post {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: #262626;
+}
+
+.mb-social__post img {
+  object-fit: cover;
+}
+
+.mb-social__post:nth-child(2) { --i: 1; }
+.mb-social__post:nth-child(3) { --i: 2; }
+
+/* Video page */
+
+/* The video page is dark all the way down, with no white below it. */
+.mb-page[data-kind="video"] {
+  background: #0f0f0f;
+}
+
+.mb-video {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 17em;
+  gap: 1.6em;
+  padding: 1.6em 2em;
+  background: #0f0f0f;
+  color: #f1f1f1;
+}
+
+.mb-video__main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+}
+
+.mb-video__player {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 0.8em;
+  background: #000;
+}
+
+.mb-video__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 5em;
+  height: 5em;
+  margin: -2.5em 0 0 -2.5em;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.92);
+  color: #c2001b;
+}
+
+.mb-video__play svg {
+  width: 2em;
+  height: 2em;
+  margin-left: 0.3em;
+  fill: currentColor;
+}
+
+.mb-video__bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 0.35em;
+  background: rgb(255 255 255 / 0.3);
+}
+
+.mb-video__bar > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #ff0033;
+  transform: scaleX(0.35);
+  transform-origin: left center;
+}
+
+.mb-video__title {
+  font-size: 1.35em;
+  font-weight: 700;
+}
+
+.mb-video__channel {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  font-weight: 700;
+}
+
+.mb-video__logo {
+  display: grid;
+  place-items: center;
+  width: 2.6em;
+  height: 2.6em;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.mb-video__logo img {
+  width: 85%;
+  height: auto;
+  object-fit: contain;
+}
+
+.mb-video__subscribe {
+  padding: 0.5em 1.1em;
+  border-radius: 2em;
+  background: #f1f1f1;
+  color: #0f0f0f;
+  font-size: 0.9em;
+}
+
+.mb-video__next {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9em;
+}
+
+.mb-video__item {
+  display: flex;
+  gap: 0.8em;
+}
+
+.mb-video__thumb {
+  position: relative;
+  flex: none;
+  width: 8.5em;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 0.5em;
+  background: #272727;
+}
+
+.mb-video__lines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5em;
+  padding-top: 0.3em;
+}
+
+.mb-video .mb-line {
+  background: #3a3a3a;
+}

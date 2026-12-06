@@ -1,0 +1,45 @@
+/*
+ * Home page design tokens. Change colours here and nowhere else.
+ *
+ * Brand colours come from the site's own palette in app/globals.css:
+ *   --primary #fb071e (red), --secondary-color #e84f78 (pink), --tertiary-color #8b3f95 (purple).
+ * The red and pink are too light for white text (under 4.5:1), so text and
+ * buttons use the darker "ink" versions below. Every pair is noted with its contrast.
+ */
+.home {
+  /* Brand */
+  --home-red: #fb071e;          /* decoration only */
+  --home-red-ink: #c2001b;      /* white text on it: 6.4:1 */
+  --home-pink: #e84f78;         /* decoration only */
+  --home-purple: #8b3f95;       /* white text on it: 6.4:1 */
+
+  /* Neutrals */
+  --home-ink: #231530;          /* body headings on white: 16:1 */
+  --home-muted: #5b4d66;        /* secondary text on white: 7.8:1, on mist: 7.1:1 */
+  --home-line: #e7e0ee;
+  --home-paper: #ffffff;
+  --home-mist: #f4f4ff;         /* the site's existing section tint */
+  --home-plum: #2a1238;         /* dark text on light buttons */
+  --home-night: #1a0b2a;        /* hero background; white text: 18:1 */
+
+  /* Lane accents: software is purple, digital marketing is red. */
+  --home-software: var(--home-purple);
+  --home-marketing: var(--home-red-ink);
+  --home-software-on-dark: #e3b5ec;  /* on plum: 9.7:1 */
+  --home-marketing-on-dark: #ff9fb5; /* on plum: 8.7:1 */
+
+  --home-brand-gradient: linear-gradient(135deg, var(--home-red-ink), var(--home-purple));
+
+  /* Focus rings (3:1 or better against their backgrounds) */
+  --home-focus: var(--home-purple);
+  --home-focus-on-dark: #ffd6e0;
+
+  /* Type: the site's two fonts, loaded once in app/layout.tsx */
+  --home-font-display: var(--primary-font), system-ui, sans-serif;
+  --home-font-body: var(--secondary-font), system-ui, sans-serif;
+
+  /* Motion */
+  --home-ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --home-reveal-ms: 700ms;
+  --home-slide-ms: 520ms;
+}

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import type { PortfolioItem } from "@/app/portfolio/_types/portfolio.types";
+import type { PortfolioItem } from "@/types/portfolio.types";
 
 type Props = {
   item: PortfolioItem;
