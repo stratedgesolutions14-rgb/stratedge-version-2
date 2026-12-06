@@ -310,13 +310,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.ct-dial__hint {
-  max-width: 9em;
-  color: var(--ct-muted);
-  font-size: 0.72em;
-  line-height: 1.3;
-}
-
 .ct-dial__call,
 .ct-dial__clear {
   display: inline-flex;

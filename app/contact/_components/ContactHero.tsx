@@ -138,7 +138,6 @@ export function ContactHero({ content }: ContactHeroProps) {
                         <PhoneCall aria-hidden="true" />
                         Call {office.city}
                       </a>
-                      <span className="ct-dial__hint">or drag a number to the stop</span>
                     </>
                   )}
                 </div>
