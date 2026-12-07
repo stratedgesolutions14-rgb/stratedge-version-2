@@ -1,30 +1,7 @@
 import type { Metadata } from "next";
-import type { ContactHeroContent, DialOffice } from "@/app/contact/_types/contact.types";
+import type { ContactHeroContent } from "@/app/contact/_types/contact.types";
 import { getContactEmail, getOffices } from "@/services/contactDetails.service";
 import { services } from "@/services/serviceItems.service";
-
-const CORD_HEIGHT = 260;
-
-/**
- * A phone cord: a short straight drop, a run of coils, then straight again
- * down to the dial. Drawn once here so the page ships a plain path.
- */
-function getCordPath() {
-  const coils = 13;
-  let path = "M20 0 V48";
-  for (let i = 0; i < coils; i += 1) {
-    path += " c 19 0, 19 15, 0 15 c -17 0, -17 -8, 0 -4";
-  }
-  return `${path} V${CORD_HEIGHT}`;
-}
-
-/** Each office with the digits to dial: its number without the country code. */
-function getDialOffices(): DialOffice[] {
-  return getOffices().map((office) => ({
-    ...office,
-    dialDigits: office.label.split(" ").slice(1).join(""),
-  }));
-}
 
 export function getContactMetadata(): Metadata {
   return {
@@ -42,10 +19,8 @@ export function getContactTopics(): string[] {
 export function getContactHero(): ContactHeroContent {
   return {
     title: "Have any questions?",
-    lead: "Contact our SEO and digital marketing experts today to start growing your business online. Free consultation available.",
+    lead: "Connect with our team to explore the right digital solutions for your business. Whether you're looking for ERP software, custom application development, website development, or digital marketing services, we're ready to understand your requirements and help turn your vision into reality. Let's create something that drives your business forward.",
     email: getContactEmail(),
-    offices: getDialOffices(),
-    cordPath: getCordPath(),
-    cordHeight: CORD_HEIGHT,
+    offices: getOffices(),
   };
 }

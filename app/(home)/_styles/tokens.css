@@ -1,10 +1,10 @@
 /*
  * Home page design tokens. Change colours here and nowhere else.
  *
- * Brand colours come from the site's own palette in app/globals.css:
- *   --primary #fb071e (red), --secondary-color #e84f78 (pink), --tertiary-color #8b3f95 (purple).
- * The red and pink are too light for white text (under 4.5:1), so text and
- * buttons use the darker "ink" versions below. Every pair is noted with its contrast.
+ * The home page is a night garden: deep plum surfaces, so the butterfly and
+ * its glowing trail (drawn as added light) stand out everywhere on the page.
+ * Brand colours come from app/globals.css: red #fb071e, pink #e84f78,
+ * purple #8b3f95. Contrast for each text pairing is noted beside it.
  */
 .home {
   /* Brand */
@@ -12,34 +12,39 @@
   --home-red-ink: #c2001b;      /* white text on it: 6.4:1 */
   --home-pink: #e84f78;         /* decoration only */
   --home-purple: #8b3f95;       /* white text on it: 6.4:1 */
+  --home-accent: #f0a8f5;       /* text on paper: 10:1, on mist: 9:1 */
+  --home-brand-gradient: linear-gradient(120deg, var(--home-red-ink), var(--home-purple));
+  --home-glow-gradient: linear-gradient(100deg, #ff4d6a, #f06aa0 45%, #c58cff);
 
-  /* Neutrals */
-  --home-ink: #231530;          /* body headings on white: 16:1 */
-  --home-muted: #5b4d66;        /* secondary text on white: 7.8:1, on mist: 7.1:1 */
-  --home-line: #e7e0ee;
-  --home-paper: #ffffff;
-  --home-mist: #f4f4ff;         /* the site's existing section tint */
-  --home-plum: #2a1238;         /* dark text on light buttons */
-  --home-night: #1a0b2a;        /* hero background; white text: 18:1 */
+  /* Surfaces, darkest first */
+  --home-paper: #12081b;        /* page */
+  --home-mist: #180c24;         /* alternate sections */
+  --home-surface: #21122f;      /* cards and panels */
+  --home-surface-2: #2b1940;    /* icons, hovered cards */
+  --home-line: rgb(240 168 245 / 0.14);
+  --home-line-strong: rgb(240 168 245 / 0.32);
 
-  /* Lane accents: software is purple, digital marketing is red. */
-  --home-software: var(--home-purple);
-  --home-marketing: var(--home-red-ink);
-  --home-software-on-dark: #e3b5ec;  /* on plum: 9.7:1 */
-  --home-marketing-on-dark: #ff9fb5; /* on plum: 8.7:1 */
+  /* Text */
+  --home-ink: #f8f0fb;          /* on paper: 17:1 */
+  --home-muted: #c4b3cf;        /* on paper: 10:1, on surface: 8.5:1 */
+  --home-night: #12081b;        /* dark text on light buttons */
+  --home-night-muted: #d9c7e3;
 
-  --home-brand-gradient: linear-gradient(135deg, var(--home-red-ink), var(--home-purple));
-
-  /* Focus rings (3:1 or better against their backgrounds) */
-  --home-focus: var(--home-purple);
-  --home-focus-on-dark: #ffd6e0;
+  /* Focus rings: light on every dark surface (8:1 or better) */
+  --home-focus: #ffd6e8;
+  --home-focus-on-dark: #ffd6e8;
 
   /* Type: the site's two fonts, loaded once in app/layout.tsx */
   --home-font-display: var(--primary-font), system-ui, sans-serif;
   --home-font-body: var(--secondary-font), system-ui, sans-serif;
 
+  /* Rhythm */
+  --home-section-y: clamp(5rem, 10vw, 8.5rem);
+  --home-radius: 1.5rem;
+
   /* Motion */
   --home-ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --home-reveal-ms: 700ms;
-  --home-slide-ms: 520ms;
+  --home-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --home-reveal-ms: 900ms;
+  --home-stagger-ms: 90ms;
 }

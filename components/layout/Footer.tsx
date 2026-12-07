@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Mail, PhoneCall } from "lucide-react";
+import { ArrowUpRight, Mail, PhoneCall } from "lucide-react";
 import { FacebookGlyph, InstagramGlyph, LinkedinGlyph } from "@/components/layout/BrandGlyphs";
 import { getContactEmail, getOffices } from "@/services/contactDetails.service";
 
@@ -13,90 +13,97 @@ const quickLinks = [
   { label: "Blogs", href: "/blogs" },
 ];
 
+const socials = [
+  { label: "Facebook", href: "https://www.facebook.com/", Glyph: FacebookGlyph },
+  { label: "LinkedIn", href: "https://www.linkedin.com/", Glyph: LinkedinGlyph },
+  { label: "Instagram", href: "https://www.instagram.com/strat_edge_solutions", Glyph: InstagramGlyph },
+];
+
+/**
+ * Site footer on the night-plum ground: a line of light runs along the top,
+ * and a giant faint copy of the logo rises from the bottom edge with light
+ * passing across it (styles in globals.css, "Site footer").
+ */
 export function Footer() {
   return (
-    <footer className="bg-[#07122f] text-white">
-      <div className="mx-auto w-full max-w-[1320px] xl:max-w-[1180px] 2xl:max-w-[1120px] px-4 py-14">
-        <div className="grid gap-10 md:grid-cols-3">
+    <footer className="site-footer">
+      <span className="site-footer__beam" aria-hidden="true" />
+      <div className="site-footer__inner">
+        <div className="site-footer__grid">
           <div>
             <Image src="/images/white_logo.png" alt="StratEdge" width={180} height={48} className="h-auto w-[180px]" loading="lazy" />
-            <p
-              className="mt-4 max-w-[340px] text-[16px] leading-8 text-white/65"
-              style={{ fontFamily: "var(--secondary-font), sans-serif" }}
-            >
+            <p className="site-footer__about">
               A trusted digital marketing company and web development company in
               Coimbatore, delivering high-performance websites that drive business
               growth.
             </p>
-            <div className="mt-5 flex items-center gap-3">
-              <Link
-                className="flex h-10 w-10 items-center justify-center rounded-full [background:var(--primary-gradient)] text-white transition hover:opacity-90"
-                href="https://www.facebook.com/"
-                aria-label="Facebook"
-              >
-                <FacebookGlyph className="text-lg" />
-              </Link>
-       
-              <Link
-                className="flex h-10 w-10 items-center justify-center rounded-full [background:var(--primary-gradient)] text-white transition hover:opacity-90"
-                href="https://www.linkedin.com/"
-                aria-label="LinkedIn"
-              >
-                <LinkedinGlyph className="text-lg" />
-              </Link>
-              <Link
-                className="flex h-10 w-10 items-center justify-center rounded-full [background:var(--primary-gradient)] text-white transition hover:opacity-90"
-                href="https://www.instagram.com/strat_edge_solutions"
-                aria-label="Instagram"
-              >
-                <InstagramGlyph className="text-lg" />
-              </Link>
-
+            <div className="site-footer__socials">
+              {socials.map(({ label, href, Glyph }) => (
+                <Link key={label} className="site-footer__social" href={href} aria-label={label}>
+                  <Glyph className="text-lg" />
+                </Link>
+              ))}
             </div>
           </div>
 
-          <div>
-            <h2 className="text-[30px] font-bold">Quick Links</h2>
-            <ul className="mt-4 space-y-3">
+          <nav aria-labelledby="footer-links">
+            <h2 id="footer-links" className="site-footer__heading">
+              Quick Links
+            </h2>
+            <ul className="site-footer__links">
               {quickLinks.map((item) => (
                 <li key={item.label}>
-                  <Link className="text-[16px] text-white/70 transition hover:text-white" href={item.href}>
+                  <Link className="site-footer__link" href={item.href}>
+                    <ArrowUpRight aria-hidden="true" />
                     {item.label}
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
 
           <div>
-            <h2 className="text-[30px] font-bold">Contact</h2>
-            <div className="mt-4 space-y-4 text-[16px] text-white/80">
+            <h2 className="site-footer__heading">Contact</h2>
+            <div className="site-footer__contact">
               {getOffices().map((p) => (
-                <p key={p.tel} className="flex items-start gap-3">
-                  <PhoneCall className="mt-1 size-4 shrink-0 text-[var(--primary)]" aria-hidden />
+                <p key={p.tel}>
+                  <span className="site-footer__icon">
+                    <PhoneCall aria-hidden />
+                  </span>
                   <span className="flex flex-col leading-snug">
-                    <span className="text-xs font-semibold uppercase tracking-[0.14em] text-white/50">{p.city}</span>
-                    <Link href={`tel:${p.tel}`} className="transition hover:text-white">
+                    <span className="site-footer__city">{p.city}</span>
+                    <Link href={`tel:${p.tel}`} className="site-footer__plain">
                       {p.label}
                     </Link>
                   </span>
                 </p>
               ))}
-              <p className="flex items-center gap-3">
-                <Mail className="size-4 shrink-0 text-[var(--primary)]" aria-hidden />
-                <Link href={`mailto:${getContactEmail()}`}>{getContactEmail()}</Link>
+              <p>
+                <span className="site-footer__icon">
+                  <Mail aria-hidden />
+                </span>
+                <Link href={`mailto:${getContactEmail()}`} className="site-footer__plain">
+                  {getContactEmail()}
+                </Link>
               </p>
             </div>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-4 border-t border-white/10 pt-5 text-[15px] text-white/55 sm:flex-row sm:items-center sm:justify-between">
+        <div className="site-footer__bottom">
           <p>&copy; 2026 StratEdge. All rights reserved.</p>
           <div className="flex items-center gap-6">
-            <Link href="/privacy-policy">Privacy Policy</Link>
-            <Link href="/terms-of-service">Terms of Service</Link>
+            <Link href="/privacy-policy" className="site-footer__plain">
+              Privacy Policy
+            </Link>
+            <Link href="/terms-of-service" className="site-footer__plain">
+              Terms of Service
+            </Link>
           </div>
         </div>
+      </div>
+      <div className="site-footer__word" aria-hidden="true">
+        <Image src="/images/white_logo.png" alt="" width={2148} height={588} sizes="100vw" loading="lazy" />
       </div>
     </footer>
   );

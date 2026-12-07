@@ -1,9 +1,7 @@
 /*
- * Home page styles. Everything is scoped to `.home` so no other page changes.
- * Only `transform` and `opacity` are animated; colour changes are instant.
+ * Home page base styles. Everything is scoped to `.home` so no other page
+ * changes. Only `transform` and `opacity` are animated, so nothing shifts layout.
  */
-
-/* ---------- Base ---------- */
 
 @media (prefers-reduced-motion: no-preference) {
   html:has(.home) {
@@ -12,17 +10,30 @@
 }
 
 .home {
+  position: relative;
   color: var(--home-ink);
+  background: var(--home-paper);
   font-family: var(--home-font-body);
+}
+
+/* The butterfly's canvas: over the page, under the site header, never in the way. */
+.butterfly-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 .home :focus-visible {
   outline: 3px solid var(--home-focus);
   outline-offset: 3px;
+  border-radius: 6px;
 }
 
 .home-container {
-  width: min(100% - 2rem, 1180px);
+  width: min(100% - 2.5rem, 1180px);
   margin-inline: auto;
 }
 
@@ -30,18 +41,26 @@
 
 .home-btn {
   position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.55rem;
   min-height: 3rem;
   padding: 0 1.5rem;
   border-radius: 999px;
   font-family: var(--home-font-display);
-  font-size: 0.975rem;
+  font-size: 1rem;
   font-weight: 700;
   line-height: 1.2;
   text-align: center;
-  transition: transform 200ms var(--home-ease-out);
+  transition: transform 220ms var(--home-ease-out);
+}
+
+.home-btn--lg {
+  min-height: 3.5rem;
+  padding: 0 1.9rem;
+  font-size: 1rem;
 }
 
 /* The hover shadow lives on a pseudo-element so only its opacity animates. */
@@ -49,10 +68,11 @@
   content: "";
   position: absolute;
   inset: 0;
+  z-index: -1;
   border-radius: inherit;
-  box-shadow: 0 12px 28px rgb(42 18 56 / 0.28);
+  box-shadow: 0 14px 36px -6px rgb(232 79 120 / 0.6);
   opacity: 0;
-  transition: opacity 200ms ease;
+  transition: opacity 220ms ease;
   pointer-events: none;
 }
 
@@ -68,15 +88,89 @@
   transform: translateY(0);
 }
 
-/* ---------- Motion: hero entrance and scroll reveals ---------- */
+.home-btn__icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  transition: transform 220ms var(--home-ease-out);
+}
+
+.home-btn:hover .home-btn__icon {
+  transform: translateX(3px);
+}
+
+.home-btn--primary {
+  color: #fff;
+  background: var(--home-brand-gradient);
+}
+
+.home-btn--ghost {
+  color: var(--home-ink);
+  background: var(--home-paper);
+  box-shadow: inset 0 0 0 1.5px var(--home-line);
+}
+
+.home-btn--ghost:hover {
+  box-shadow: inset 0 0 0 1.5px var(--home-accent);
+}
+
+.home-btn--light {
+  color: var(--home-night);
+  background: #fff;
+}
+
+.home-btn--light::after {
+  box-shadow: 0 14px 30px -8px rgb(0 0 0 / 0.5);
+}
+
+.home-btn--outline-light {
+  color: #fff;
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.55);
+}
+
+.home-btn--outline-light:hover {
+  box-shadow: inset 0 0 0 1.5px #fff;
+}
+
+/* ---------- Text link ---------- */
+
+.home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--home-accent);
+  font-family: var(--home-font-display);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.3em;
+  text-decoration-color: rgb(240 168 245 / 0.4);
+}
+
+.home-link:hover {
+  text-decoration-color: currentColor;
+}
+
+.home-link svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  transition: transform 220ms var(--home-ease-out);
+}
+
+.home-link:hover svg {
+  transform: translate(2px, -2px);
+}
+
+/* ---------- Scroll reveals ---------- */
 
 /* Hidden only once the observer is running (see useRevealOnScroll). */
 .home-reveal-ready .home [data-reveal] {
   opacity: 0;
-  transform: translateY(18px);
+  transform: perspective(900px) translateY(40px) rotateX(-14deg);
+  transform-origin: 50% 0%;
   transition:
     opacity var(--home-reveal-ms) ease,
     transform var(--home-reveal-ms) var(--home-ease-out);
+  transition-delay: calc(var(--i, 0) * var(--home-stagger-ms));
 }
 
 .home-reveal-ready .home [data-reveal].is-revealed {
@@ -90,12 +184,27 @@
   .home *,
   .home *::before,
   .home *::after {
+    animation: none !important;
     transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
   }
 
   .home-btn:hover,
-  .cl__button:hover,
-  .svc__item:hover {
+  .home-btn:hover .home-btn__icon,
+  .home-link:hover svg {
     transform: none;
   }
+}
+
+/* Pulling past the top or the sides (touchpad bounce) shows the page behind
+   the sections: make that the same night colour, and stop the bounce and any
+   sideways drift on the home page. */
+html:has(.home),
+html:has(.home) body {
+  background: var(--home-paper, #12081b);
+  overscroll-behavior: none;
+}
+
+html:has(.home) body {
+  overflow-x: clip;
 }

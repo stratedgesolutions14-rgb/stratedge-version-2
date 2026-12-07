@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
+  // Hide the Next.js dev-tools button in `pnpm dev` (it never shows on the built site).
+  devIndicators: false,
   // cacheComponents is deliberately off: this is a fully static site, and every [slug]
   // route uses `dynamicParams = false`, which Next 16 does not allow with cacheComponents.
   turbopack: {

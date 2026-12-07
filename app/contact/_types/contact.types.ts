@@ -1,19 +1,20 @@
 import type { ContactFormInput, Office } from "@/types/contact.types";
 
-export type DialOffice = Office & {
-  /** The number as dialled within its country: the label without its country code. */
-  dialDigits: string;
-};
-
 export type ContactHeroContent = {
   title: string;
   lead: string;
   email: string;
-  offices: DialOffice[];
-  /** SVG path of the coiled cord the dial hangs from (viewBox 0 0 40 CORD_HEIGHT). */
-  cordPath: string;
-  cordHeight: number;
+  offices: Office[];
 };
+
+/** SVG paths of the coiled cord: the strands facing us and the ones behind. */
+export type CordPaths = {
+  front: string;
+  back: string;
+};
+
+/** A point in the phone drawing (HangingPhone's 300 × 560 viewBox). */
+export type CordPoint = [number, number];
 
 export type ContactFieldName = keyof ContactFormInput;
 export type ContactFormErrors = Partial<Record<ContactFieldName, string>>;
