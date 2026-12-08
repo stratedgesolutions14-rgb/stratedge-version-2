@@ -20,9 +20,9 @@ const socials = [
 ];
 
 /**
- * Site footer on the night-plum ground: a line of light runs along the top,
- * and a giant faint copy of the logo rises from the bottom edge with light
- * passing across it (styles in globals.css, "Site footer").
+ * Site footer on a white ground: a line of light runs along the top, and a
+ * giant full-colour logo runs across the bottom, cut by the page edge
+ * (styles in globals.css, "Site footer").
  */
 export function Footer() {
   return (
@@ -31,7 +31,7 @@ export function Footer() {
       <div className="site-footer__inner">
         <div className="site-footer__grid">
           <div>
-            <Image src="/images/white_logo.png" alt="StratEdge" width={180} height={48} className="h-auto w-[180px]" loading="lazy" />
+            <Image src="/images/logo.png" alt="StratEdge" width={180} height={48} className="h-auto w-[180px]" loading="lazy" />
             <p className="site-footer__about">
               A trusted digital marketing company and web development company in
               Coimbatore, delivering high-performance websites that drive business
@@ -103,7 +103,7 @@ export function Footer() {
         </div>
       </div>
       <div className="site-footer__word" aria-hidden="true">
-        <Image src="/images/white_logo.png" alt="" width={2148} height={588} sizes="100vw" loading="lazy" />
+        <Image src="/images/logo.png" alt="" width={2148} height={588} sizes="100vw" loading="lazy" />
       </div>
     </footer>
   );

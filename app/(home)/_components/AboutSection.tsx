@@ -1,14 +1,13 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { ArrowRight } from "lucide-react";
-import { DeviceShowcase } from "@/app/(home)/_components/DeviceShowcase";
+import { AboutMorph } from "@/app/(home)/_components/AboutMorph";
 import { UnfoldSection } from "@/app/(home)/_components/UnfoldSection";
 import type { HomeAbout } from "@/app/(home)/_types/home.types";
 
 /**
- * Who we are. Beside the text, a 3D device turns into each core service in
- * turn (DeviceShowcase); the paragraphs light up one after another as the
- * section scrolls in.
+ * Who we are. Beside the text, a particle morph (AboutMorph) draws each strength;
+ * the paragraphs light up one after another as the section scrolls in.
  * The first paragraph is the lead.
  */
 export function AboutSection({ content }: { content: HomeAbout }) {
@@ -16,12 +15,12 @@ export function AboutSection({ content }: { content: HomeAbout }) {
     <UnfoldSection className="about" labelledBy="about-title">
       <div className="home-container about__grid">
         <div className="about__media">
-          <DeviceShowcase services={content.showcase} demo={content.demo} />
+          <AboutMorph pillars={content.pillars} />
         </div>
 
         <div className="about__copy">
           <p className="sh__label">{content.label}</p>
-          <h2 id="about-title" className="sh__title" data-perch="end">
+          <h2 id="about-title" className="sh__title">
             {content.title}
           </h2>
           {content.paragraphs.map((text, i) => (

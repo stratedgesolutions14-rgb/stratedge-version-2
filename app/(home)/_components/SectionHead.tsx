@@ -14,7 +14,7 @@ export function SectionHead({ id, label, title, text, layout = "stack", tone = "
     <header className={`sh sh--${layout} sh--${tone}`} data-reveal>
       <div>
         <p className="sh__label">{label}</p>
-        <h2 id={id} className="sh__title" data-perch="end">
+        <h2 id={id} className="sh__title">
           {title}
         </h2>
       </div>

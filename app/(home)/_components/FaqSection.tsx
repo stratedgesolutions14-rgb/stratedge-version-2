@@ -14,12 +14,12 @@ type FaqSectionProps = {
  */
 export function FaqSection({ content, jsonLd }: FaqSectionProps) {
   return (
-    <section className="faq" aria-labelledby="faq-title">
+    <section className="faq home-light" aria-labelledby="faq-title">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <div className="home-container faq__grid">
         <header className="faq__head" data-reveal>
           <p className="sh__label">{content.label}</p>
-          <h2 id="faq-title" className="sh__title" data-perch="end">
+          <h2 id="faq-title" className="sh__title">
             {content.title}
           </h2>
           <div className="faq__chat" aria-hidden="true">

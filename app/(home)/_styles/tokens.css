@@ -1,8 +1,8 @@
 /*
  * Home page design tokens. Change colours here and nowhere else.
  *
- * The home page is a night garden: deep plum surfaces, so the butterfly and
- * its glowing trail (drawn as added light) stand out everywhere on the page.
+ * The home page is a night sky: deep plum surfaces, so the rocket and
+ * its glowing exhaust (drawn as added light) stand out everywhere on the page.
  * Brand colours come from app/globals.css: red #fb071e, pink #e84f78,
  * purple #8b3f95. Contrast for each text pairing is noted beside it.
  */
@@ -47,4 +47,28 @@
   --home-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --home-reveal-ms: 900ms;
   --home-stagger-ms: 90ms;
+}
+
+/*
+ * Light sections. The page alternates white and night, starting with a white
+ * hero: hero, services, advantage and FAQ take this class. Contrast on white
+ * is noted beside each text colour.
+ */
+.home .home-light {
+  --home-accent: #9c1d6e;       /* on white: 7.9:1 */
+  --home-paper: #ffffff;
+  --home-mist: #ffffff;
+  --home-surface: #faf5fc;
+  --home-surface-2: #f1e6f6;
+  --home-line: rgb(139 63 149 / 0.16);
+  --home-line-strong: rgb(139 63 149 / 0.34);
+  --home-ink: #1a0f22;          /* on white: 18:1 */
+  --home-muted: #5a4a66;        /* on white: 8.4:1 */
+  --home-focus: #7a3384;
+  --home-focus-on-dark: #7a3384;
+  /* Headline gradient, deep enough to read on white */
+  --home-title-from: #d1001c;
+  --home-title-to: #7a3384;
+
+  color: var(--home-ink);
 }

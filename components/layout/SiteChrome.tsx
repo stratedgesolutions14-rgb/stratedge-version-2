@@ -1,5 +1,4 @@
 import { Footer } from "@/components/layout/Footer";
-import { GoToTop } from "@/components/layout/GoToTop";
 import { Navbar } from "@/components/layout/Navbar";
 import type { ReactNode } from "react";
 
@@ -10,7 +9,6 @@ export function SiteChrome({ children }: { children: ReactNode }) {
       <Navbar />
       <main className="flex-1">{children}</main>
       <Footer />
-      <GoToTop />
     </>
   );
 }

@@ -1,5 +1,8 @@
 export type SceneKind = "seo" | "social" | "ads" | "mobile" | "video" | "billing" | "erp";
 
+/** Every scene ServiceHeroVisual can draw: the service pages' kinds plus the website one. */
+export type HeroVisualKind = SceneKind | "web";
+
 export type Item = { title: string; body: string };
 
 export type Faq = { q: string; a: string };

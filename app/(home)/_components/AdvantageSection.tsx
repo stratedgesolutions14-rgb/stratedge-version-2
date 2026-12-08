@@ -14,7 +14,7 @@ const ICONS: Record<AdvantageIcon, LucideIcon> = {
 
 export function AdvantageSection({ content }: { content: HomeAdvantage }) {
   return (
-    <section className="adv" aria-labelledby="adv-title">
+    <section className="adv home-light" aria-labelledby="adv-title">
       <div className="home-container adv__grid">
         <div className="adv__intro">
           <SectionHead id="adv-title" label={content.label} title={content.title} text={content.text} />

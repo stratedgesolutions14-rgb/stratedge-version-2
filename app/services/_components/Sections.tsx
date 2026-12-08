@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Item, SceneKind } from "@/types/servicePage.types";
-import { brandOf, brandSvg } from "@/app/services/_services/brandLogos.service";
+import { brandOf, brandSvg } from "@/services/brandLogos.service";
 import { benefitIcon, industryIcon, serviceIcon, stepIcon, tierIcon, whyIcon } from "@/app/services/_services/icons.service";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 

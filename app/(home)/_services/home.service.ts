@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getClientLogos } from "@/services/clientLogos.service";
 import { services } from "@/services/serviceItems.service";
+import { servicePages } from "@/services/servicePages.service";
 import type {
   FaqItem,
   HomeAbout,
@@ -34,13 +35,14 @@ export function getHomeMetadata(): Metadata {
 export function getHomeHero(): HomeHero {
   return {
     labels: ["Technology", "Digital", "Innovation"],
-    titleLines: ["Beyond Digital.", "Into Possibilities."],
+    titleLines: ["From Imagination", "to Implementation."],
     paragraphs: [
-      "We bring technology, creativity, and strategic thinking together to help businesses build, grow, and succeed in an evolving digital world.",
-      "From high-performing websites and intelligent business software to result-driven digital marketing, we deliver solutions that move your business forward.",
+      "We bring ideas to life through technology, creativity, and strategic thinking. Helping businesses transform their vision into powerful solutions that simplify operations, accelerate growth, and create lasting impact.",
+      "From custom software and ERP solutions to websites, mobile applications, and digital marketing, we turn possibilities into meaningful business outcomes.",
     ],
     primary: { label: "Let's Talk Business", href: CONTACT_HREF },
     secondary: { label: "Explore Our Services", href: "#services" },
+    builds: serviceCopy.map(({ title, icon }) => ({ title, icon })),
   };
 }
 
@@ -97,10 +99,24 @@ const serviceCopy: { title: string; text: string; icon: HomeServiceIcon }[] = [
   },
 ];
 
+/*
+ * Each service's picture is its service page's hero scene, with the same
+ * three check chips: the first three "Why choose" titles of that page. The
+ * website page has its own hero, so its chips are that page's three website
+ * types, word for word.
+ */
+const WEBSITE_CHIPS = ["Static Websites", "Dynamic Websites", "E-commerce Websites"];
+
+function toVisual(icon: HomeServiceIcon): HomeService["visual"] {
+  if (icon === "web") return { kind: "web", chips: WEBSITE_CHIPS };
+  const kind = icon === "app" ? "mobile" : icon;
+  return { kind, chips: servicePages[kind].why.items.slice(0, 3).map((item) => item.title) };
+}
+
 function toHomeService(copy: (typeof serviceCopy)[number]): HomeService {
   const service = services.find((item) => item.title === copy.title);
   if (!service) throw new Error(`Home page: no service titled "${copy.title}"`);
-  return { ...copy, href: service.href };
+  return { ...copy, href: service.href, visual: toVisual(copy.icon) };
 }
 
 export function getHomeServices(): HomeServices {
@@ -116,30 +132,14 @@ export function getHomeServices(): HomeServices {
 export function getHomeAbout(): HomeAbout {
   return {
     label: "Who we are",
-    title: "Beyond Digital. Into Possibilities.",
+    title: "Where Ideas Become Intelligent Solutions.",
     paragraphs: [
       "StratEdge Solutions is a technology and digital solutions company focused on helping businesses navigate their digital journey.",
       "We bring together technical expertise, creative thinking, and strategic execution to develop solutions that address real business needs.",
       "Our approach goes beyond delivering services. We focus on creating meaningful digital experiences, improving business processes, and supporting long-term growth.",
     ],
-    showcase: ["Web Development", "Mobile App Development", "Search Engine Optimization"].map((title) => {
-      const service = toHomeService(serviceCopy.find((copy) => copy.title === title) ?? serviceCopy[0]);
-      return { label: service.title, href: service.href };
-    }),
-    demo: {
-      domain: "stratedgesolutions.in",
-      siteLinks: ["About", "Services", "Contact"],
-      headline: getHomeHero().titleLines,
-      siteText: "Helping businesses navigate their digital journey.",
-      siteCta: getHomeHero().primary.label,
-      appTitle: getHomeProcess().title,
-      appSteps: getHomeProcess().steps.map((step) => step.title),
-      query: "web development company",
-      result: {
-        title: "StratEdge Solutions | Web, App, Software & Digital Marketing",
-        text: "Technology and digital solutions for businesses.",
-      },
-    },
+    // Word for word from the second paragraph.
+    pillars: ["Technical expertise", "Creative thinking", "Strategic execution"],
     cta: { label: "Discover Our Story", href: "/about" },
   };
 }
@@ -241,6 +241,8 @@ export function getHomeFaqJsonLd(): string {
 export function getHomeFinalCta(): HomeFinalCta {
   return {
     title: "Your Next Business Milestone Starts Here.",
+    journey: getHomeProcess().steps,
+    goal: "Milestone",
     text: "Have an idea, a challenge, or a project in mind? Let's bring the right technology and digital strategy together to make it happen.",
     primary: { label: "Start a Project", href: "/contact#ct-form" },
     secondary: { label: "Contact Our Team", href: CONTACT_HREF },

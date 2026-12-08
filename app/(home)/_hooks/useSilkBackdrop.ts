@@ -4,8 +4,7 @@ import { SILK_FRAGMENT, SILK_VERTEX } from "@/app/(home)/_services/silk.service"
 
 /**
  * Renders the hero's silk on `canvasRef`, sized to the canvas's parent.
- * It follows the hero's scroll progress (`--p`, set by useHeroScenes) and
- * ripples away from the pointer. It only draws while on screen, at a reduced
+ * It ripples away from the pointer. It only draws while on screen, at a reduced
  * resolution (the silk is soft, so it doesn't show). With reduced motion it
  * draws one still frame. Without WebGL the CSS background shows instead.
  */
@@ -13,8 +12,7 @@ export function useSilkBackdrop(canvasRef: RefObject<HTMLCanvasElement | null>) 
   useEffect(() => {
     const canvas = canvasRef.current;
     const frame = canvas?.parentElement;
-    const hero = canvas?.closest<HTMLElement>(".hero");
-    if (!canvas || !frame || !hero) return;
+    if (!canvas || !frame) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -29,7 +27,6 @@ export function useSilkBackdrop(canvasRef: RefObject<HTMLCanvasElement | null>) 
     const uniforms = {
       uRes: { value: [1, 1] },
       uTime: { value: 0 },
-      uProgress: { value: 0 },
       uPointer: { value: [10, 10] },
       uPointerAmt: { value: 0 },
     };
@@ -54,14 +51,12 @@ export function useSilkBackdrop(canvasRef: RefObject<HTMLCanvasElement | null>) 
     };
 
     const draw = (now: number) => {
-      const progress = Number(hero.style.getPropertyValue("--p")) || 0;
-      const a = -0.5 + progress * 0.9;
+      const a = -0.5;
       const [c, s] = [Math.cos(a), Math.sin(a)];
       uniforms.uTime.value = now / 1000;
-      uniforms.uProgress.value = progress;
       uniforms.uPointer.value = [
-        (c * pointer.x - s * pointer.y + progress * 0.4) * 1.7,
-        (s * pointer.x + c * pointer.y - progress * 0.2) * 1.7,
+        (c * pointer.x - s * pointer.y) * 1.7,
+        (s * pointer.x + c * pointer.y) * 1.7,
       ];
       // The ripple fades out a couple of seconds after the pointer stops.
       const since = (now - pointer.at) / 1000;

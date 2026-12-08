@@ -1,4 +1,4 @@
-import type { Brand } from "@/app/services/_types/brand.types";
+import type { Brand } from "@/types/brand.types";
 /** Clean vector platform logos (24×24), used in the platform sections and on the 3D hero coins. */
 
 export const brandSvg: Record<Brand, string> = {

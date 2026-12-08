@@ -47,9 +47,9 @@ function isActive(pathname: string, href: string) {
 
 /*
  * The header. Every page gets a thin brand-coloured line along its bottom edge
- * that fills as the page scrolls. On the home page, whose hero is dark, the
- * header floats over the hero with no background, then turns into a slimmer
- * frosted bar once the page scrolls.
+ * that fills as the page scrolls, and the full-colour logo. On the home page,
+ * whose hero is white, the header floats over the hero with no background,
+ * then turns into a slimmer white frosted bar once the page scrolls.
  */
 export function Navbar() {
   const pathname = usePathname();
@@ -57,11 +57,11 @@ export function Navbar() {
   const contactActive = isActive(pathname, contact.href);
   const progressRef = useRef<HTMLSpanElement>(null);
   const scrolled = useScrollProgress(progressRef);
-  const onDark = pathname === "/";
+  const onHome = pathname === "/";
 
-  const headerClassName = onDark
+  const headerClassName = onHome
     ? `fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,backdrop-filter] duration-500 ${
-        scrolled ? "border-white/10 bg-[#12081b]/70 backdrop-blur-xl" : "border-transparent bg-transparent"
+        scrolled ? "border-zinc-900/[0.06] bg-white/85 backdrop-blur-xl" : "border-transparent bg-transparent"
       }`
     : "sticky top-0 z-50 w-full border-b border-zinc-900/[0.06] bg-white/85 backdrop-blur-md supports-[backdrop-filter]:bg-white/75";
 
@@ -70,18 +70,18 @@ export function Navbar() {
       <nav
         aria-label="Main"
         className={`mx-auto flex w-full max-w-[1320px] items-center justify-between gap-3 px-4 transition-[height] duration-500 motion-reduce:transition-none xl:max-w-[1180px] 2xl:max-w-[1120px] ${
-          onDark && scrolled ? "h-16" : "h-20"
+          onHome && scrolled ? "h-16" : "h-20"
         }`}
       >
         <Link href="/" className="shrink-0">
           <Image
-            src={onDark ? "/images/white_logo.png" : "/images/logo.png"}
+            src="/images/logo.png"
             alt="StratEdge Solutions home"
             width={170}
             height={47}
             preload
             className={`h-auto transition-[width] duration-500 motion-reduce:transition-none ${
-              onDark && scrolled ? "w-[150px]" : "w-[170px]"
+              onHome && scrolled ? "w-[150px]" : "w-[170px]"
             }`}
           />
         </Link>
@@ -97,10 +97,8 @@ export function Navbar() {
                     aria-current={active ? "page" : undefined}
                     className={`${linkClassName} ${
                       active
-                        ? `${onDark ? "text-white" : "text-[#c2001b]"} after:scale-x-100`
-                        : `${
-                            onDark ? "text-white/80 hover:text-white" : "text-zinc-700 hover:text-zinc-950"
-                          } after:scale-x-0 hover:after:scale-x-100 focus-visible:after:scale-x-100`
+                        ? "text-[#c2001b] after:scale-x-100"
+                        : "text-zinc-700 after:scale-x-0 hover:text-zinc-950 hover:after:scale-x-100 focus-visible:after:scale-x-100"
                     }`}
                   >
                     {item.label}
@@ -126,7 +124,7 @@ export function Navbar() {
                 type="button"
                 variant="ghost"
                 size="icon"
-                className={`shrink-0 md:hidden ${onDark ? "text-white hover:bg-white/10 hover:text-white" : ""}`}
+                className="shrink-0 md:hidden"
                 aria-label="Open menu"
               />
             }

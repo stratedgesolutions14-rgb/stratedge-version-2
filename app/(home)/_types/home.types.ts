@@ -1,3 +1,5 @@
+import type { HeroVisualKind } from "@/types/servicePage.types";
+
 export type HomeLink = {
   label: string;
   href: string;
@@ -18,6 +20,8 @@ export type HomeHero = {
   paragraphs: string[];
   primary: HomeLink;
   secondary: HomeLink;
+  /** The services the hero's panel builds, one after another, in this order. */
+  builds: { title: string; icon: HomeServiceIcon }[];
 };
 
 export type HomeServiceIcon = "web" | "seo" | "app" | "billing" | "erp" | "social" | "ads" | "video";
@@ -27,6 +31,8 @@ export type HomeService = {
   text: string;
   href: string;
   icon: HomeServiceIcon;
+  /** The service page's hero scene and the three check chips around it. */
+  visual: { kind: HeroVisualKind; chips: string[] };
 };
 
 export type HomeServices = SectionIntro & {
@@ -49,24 +55,9 @@ export type HomeAbout = {
   label: string;
   title: string;
   paragraphs: string[];
-  /** Services the device in the About section turns into, in order. */
-  showcase: HomeLink[];
-  /** What the device's three demo screens show. */
-  demo: HomeAboutDemo;
+  /** The three strengths the second paragraph names, drawn as the particle morph's shapes. */
+  pillars: string[];
   cta: HomeLink;
-};
-
-/** Text on the device's demo screens: a website, an app and a search page. */
-export type HomeAboutDemo = {
-  domain: string;
-  siteLinks: string[];
-  headline: string[];
-  siteText: string;
-  siteCta: string;
-  appTitle: string;
-  appSteps: string[];
-  query: string;
-  result: { title: string; text: string };
 };
 
 export type AdvantageIcon = "strategy" | "integrated" | "tailored" | "quality" | "future";
@@ -101,8 +92,18 @@ export type HomeFaq = {
   items: FaqItem[];
 };
 
+/** A point on the route to the milestone, in the route's SVG units. */
+export type JourneyPoint = {
+  x: number;
+  y: number;
+};
+
 export type HomeFinalCta = {
   title: string;
+  /** The process steps, as the stops on the route to the milestone. */
+  journey: ProcessStep[];
+  /** The route's last stop: the milestone itself. */
+  goal: string;
   text: string;
   primary: HomeLink;
   secondary: HomeLink;

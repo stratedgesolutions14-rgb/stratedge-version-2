@@ -2,16 +2,15 @@
 
 import { useEffect, useRef } from "react";
 import {
-  BarChart3,
+  Check,
   Boxes,
-  ClipboardList,
-  Factory,
+  Gauge,
   Heart,
   Landmark,
-  LayoutDashboard,
   MessageCircle,
   MousePointer2,
   Play,
+  ReceiptText,
   RefreshCw,
   Search,
   Send,
@@ -19,13 +18,14 @@ import {
   ShoppingCart,
   ThumbsUp,
   TrendingUp,
+  Truck,
   UserCog,
   Wifi,
 } from "lucide-react";
-import type { SceneKind } from "@/types/servicePage.types";
-import { brandSvg } from "@/app/services/_services/brandLogos.service";
-import type { Brand } from "@/app/services/_types/brand.types";
-import { DeckChips } from "@/app/services/_components/ServiceDeck";
+import type { HeroVisualKind } from "@/types/servicePage.types";
+import { brandSvg } from "@/services/brandLogos.service";
+import type { Brand } from "@/types/brand.types";
+import "@/components/sections/ServiceHeroVisual.css";
 
 const css = (o: Record<string, string | number>) => o as React.CSSProperties;
 const Logo = ({ b, className }: { b: Brand; className?: string }) => <span className={className} aria-hidden="true" dangerouslySetInnerHTML={{ __html: brandSvg[b] }} />;
@@ -292,45 +292,59 @@ function BillingScene() {
   );
 }
 
-/* ───────── ERP: dashboard hub with orbiting modules and flowing data lines ───────── */
+/* ───────── ERP: the business on one dashboard, and an order flowing through it ───────── */
 function ErpScene() {
-  const mods: [string, React.ComponentType<{ "aria-hidden"?: boolean }>, string][] = [
-    ["Finance", Landmark, "#fb315c"],
-    ["Inventory", Boxes, "#38d6ff"],
-    ["Sales", TrendingUp, "#ffc857"],
-    ["Purchase", ShoppingCart, "#c78cfa"],
-    ["Production", Factory, "#ff7a3d"],
-    ["HR", UserCog, "#2fbf71"],
-    ["Projects", ClipboardList, "#9744a6"],
-    ["Reports", BarChart3, "#2f7cf6"],
+  const modules = [Landmark, Boxes, TrendingUp, ShoppingCart, UserCog];
+  const flow: [string, React.ComponentType<{ "aria-hidden"?: boolean }>][] = [
+    ["Order", ShoppingCart],
+    ["Stock", Boxes],
+    ["Invoice", ReceiptText],
+    ["Dispatch", Truck],
   ];
   return (
     <div className="hv-box hv-erp">
-      <div className="hv-erp__ring">
-        <svg viewBox="-100 -100 200 200" aria-hidden="true">
-          {mods.map((_, i) => {
-            const a = (i / mods.length) * Math.PI * 2 - Math.PI / 2;
-            return <line key={i} x1="0" y1="0" x2={(Math.cos(a) * 78).toFixed(2)} y2={(Math.sin(a) * 78).toFixed(2)} className={i % 2 ? "is-in" : ""} />;
-          })}
-          <circle r="78" />
-        </svg>
-        {mods.map(([name, Icon, c], i) => (
-          <span key={name} className="hv-erp__node" style={css({ "--i": i, "--n": mods.length, "--c": c })}>
-            <span className="hv-erp__spin">
-              <span className="hv-erp__pill">
-                <span className="hv-erp__ic">
-                  <Icon aria-hidden />
+      <div className="hv-win hv-erp__dash">
+        <WinBar />
+        <div className="hv-erp__body">
+          <span className="hv-erp__side">
+            {modules.map((Icon, k) => (
+              <i key={k} style={css({ "--k": k })}>
+                <Icon aria-hidden />
+              </i>
+            ))}
+          </span>
+          <span className="hv-erp__main">
+            <span className="hv-erp__kpis">
+              {[0, 1, 2].map((k) => (
+                <span key={k} className="hv-erp__kpi" style={css({ "--k": k })}>
+                  <em />
+                  <b />
+                  <svg viewBox="0 0 60 18" preserveAspectRatio="none" aria-hidden="true">
+                    <path d={["M0 15 L12 12 L24 13 L36 7 L48 8 L60 2", "M0 12 L12 14 L24 9 L36 10 L48 5 L60 4", "M0 16 L12 10 L24 11 L36 6 L48 6 L60 3"][k]} />
+                  </svg>
                 </span>
-                <span className="hv-erp__nm">{name}</span>
-              </span>
+              ))}
+            </span>
+            <span className="hv-erp__chart">
+              {[46, 62, 38, 74, 58, 88, 70].map((h, k) => (
+                <i key={k} style={css({ "--h": `${h}%`, "--k": k })} />
+              ))}
             </span>
           </span>
-        ))}
+        </div>
       </div>
-      <div className="hv-erp__core">
-        <LayoutDashboard aria-hidden />
-        <i />
-        <i />
+      <div className="hv-erp__flow">
+        <span className="hv-erp__track" aria-hidden="true">
+          <i className="hv-erp__parcel" />
+        </span>
+        {flow.map(([name, Icon], i) => (
+          <span key={name} className="hv-erp__step" style={css({ "--i": i })}>
+            <span className="hv-erp__dot">
+              <Icon aria-hidden />
+            </span>
+            {name}
+          </span>
+        ))}
       </div>
     </div>
   );
@@ -374,7 +388,63 @@ function MobileScene() {
   );
 }
 
-const scenes: Record<SceneKind, () => React.ReactElement> = {
+/* ───────── WEB: code is typed in the editor and the page builds itself in the browser ───────── */
+function WebScene() {
+  const code = [
+    ["t", 18, 0], ["a", 30, 1], ["t", 14, 1], ["s", 34, 2], ["a", 22, 2], ["t", 26, 1], ["s", 16, 0], ["a", 28, 1],
+  ] as const;
+  return (
+    <div className="hv-box hv-web">
+      <div className="hv-win hv-web__code">
+        <div className="hv-web__tabs" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <b />
+          <b />
+        </div>
+        <div className="hv-web__lines">
+          {code.map(([tone, w, indent], k) => (
+            <span key={k} className={`hv-web__ln hv-web__ln--${tone}`} style={css({ "--w": `${w * 2}%`, "--in": indent, "--k": k })} />
+          ))}
+          <span className="hv-web__caret" />
+        </div>
+      </div>
+      <div className="hv-win hv-web__win">
+        <WinBar />
+        <div className="hv-web__page">
+          <span className="hv-web__nav">
+            <i />
+            <b />
+            <b />
+            <b />
+          </span>
+          <span className="hv-web__hero">
+            <b />
+            <em />
+            <i />
+          </span>
+          <span className="hv-web__cards">
+            {[0, 1, 2].map((k) => (
+              <i key={k} style={css({ "--k": k })} />
+            ))}
+          </span>
+        </div>
+      </div>
+      <div className="hv-web__gauge" aria-hidden="true">
+        <svg viewBox="0 0 40 40">
+          <circle className="hv-web__track" cx="20" cy="20" r="16" pathLength={100} />
+          <circle className="hv-web__fill" cx="20" cy="20" r="16" pathLength={100} />
+        </svg>
+        <Gauge />
+      </div>
+      <MousePointer2 className="hv-web__cursor" aria-hidden />
+    </div>
+  );
+}
+
+const scenes: Record<HeroVisualKind, () => React.ReactElement> = {
+  web: WebScene,
   seo: SeoScene,
   social: SocialScene,
   ads: AdsScene,
@@ -384,8 +454,28 @@ const scenes: Record<SceneKind, () => React.ReactElement> = {
   mobile: MobileScene,
 };
 
-/** Hero visual: a service-specific animated scene that tilts toward the cursor, with floating check chips. */
-export function HeroVisual({ kind, chips, label }: { kind: SceneKind; chips: string[]; label: string }) {
+/** Floating glass check-chips at the scene's edges. */
+function Chips({ chips }: { chips: string[] }) {
+  return (
+    <ul className="hv-chips" aria-hidden="true">
+      {chips.map((t, i) => (
+        <li key={t} className={`hv-chip hv-chip--${i}`}>
+          <span className="hv-tick">
+            <Check />
+          </span>
+          <strong>{t}</strong>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * A service's animated scene that tilts toward the cursor, with floating
+ * check chips. Used in the service page heroes and the home page services
+ * list. Styles in ServiceHeroVisual.css.
+ */
+export function HeroVisual({ kind, chips, label }: { kind: HeroVisualKind; chips: string[]; label: string }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = box.current;
@@ -413,7 +503,7 @@ export function HeroVisual({ kind, chips, label }: { kind: SceneKind; chips: str
       <div className="hv__tilt">
         <Scene />
       </div>
-      <DeckChips chips={chips} />
+      <Chips chips={chips} />
     </div>
   );
 }

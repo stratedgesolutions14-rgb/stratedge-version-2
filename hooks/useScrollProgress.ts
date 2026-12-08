@@ -2,12 +2,15 @@ import { useEffect, useState, type RefObject } from "react";
 
 /**
  * Tracks page scroll for the site header.
- * - Returns true once the page has scrolled past `threshold` pixels.
+ * - Returns true once the page has scrolled past `threshold` pixels. It starts
+ *   true, so a page reloaded part way down never shows the see-through
+ *   header over its content before the script runs; at the top it turns
+ *   false as soon as it is checked.
  * - Scales `barRef` horizontally from 0 to 1 as the page scrolls from top to
  *   bottom (written straight to its style, so it never re-renders the header).
  */
 export function useScrollProgress(barRef: RefObject<HTMLElement | null>, threshold = 24): boolean {
-  const [scrolled, setScrolled] = useState(false);
+  const [scrolled, setScrolled] = useState(true);
 
   useEffect(() => {
     let frame = 0;

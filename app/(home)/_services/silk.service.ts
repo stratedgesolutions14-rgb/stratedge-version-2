@@ -16,17 +16,16 @@ export const SILK_FRAGMENT = /* glsl */ `
   precision highp float;
   uniform vec2 uRes;
   uniform float uTime;
-  uniform float uProgress; // 0 to 1 through the pinned hero
   uniform vec2 uPointer;   // in the same space as p below
   uniform float uPointerAmt;
 
-  const vec3 NIGHT = vec3(0.071, 0.031, 0.106);
-  // Deep, muted brand colours: the silk sits in shadow and only its creases
-  // catch the light.
-  const vec3 PLUM = vec3(0.17, 0.06, 0.21);
-  const vec3 PINK = vec3(0.46, 0.13, 0.27);
-  const vec3 RED = vec3(0.4, 0.02, 0.08);
-  const vec3 SHEEN = vec3(0.95, 0.66, 0.82);
+  const vec3 PAPER = vec3(1.0, 1.0, 1.0);
+  // Pale brand tints: a light satin on the white hero, its folds shaded in
+  // lavender and rose.
+  const vec3 PLUM = vec3(0.80, 0.68, 0.88);
+  const vec3 PINK = vec3(0.98, 0.72, 0.82);
+  const vec3 RED = vec3(0.96, 0.55, 0.62);
+  const vec3 SHEEN = vec3(1.0, 1.0, 1.0);
 
   // The fabric's height at p: a few long waves, each bent by the one before.
   float height(vec2 p) {
@@ -50,10 +49,9 @@ export const SILK_FRAGMENT = /* glsl */ `
     vec2 uv = gl_FragCoord.xy / uRes;
     vec2 screen = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
 
-    // The fabric pattern turns and drifts as the hero's scenes play.
-    float a = -0.5 + uProgress * 0.9;
+    // The fabric pattern, turned so its folds run on a diagonal.
+    float a = -0.5;
     vec2 p = mat2(cos(a), -sin(a), sin(a), cos(a)) * screen;
-    p += vec2(uProgress * 0.4, -uProgress * 0.2);
     p *= 1.7;
 
     float e = 0.004;
@@ -71,16 +69,16 @@ export const SILK_FRAGMENT = /* glsl */ `
     float k = 0.5 + 0.25 * h;
     vec3 cloth = mix(PLUM, PINK, smoothstep(0.3, 0.9, k));
     cloth = mix(cloth, RED, smoothstep(0.65, 1.05, k) * 0.55);
-    vec3 col = cloth * (0.12 + 0.6 * diffuse) + SHEEN * sheen * 0.4;
+    vec3 col = cloth * (0.72 + 0.32 * diffuse) + SHEEN * sheen * 0.35;
 
     // The silk is a wide ribbon sweeping up from the lower left to the upper
-    // right; it lifts as the scenes play, and stays dim under the text.
+    // right, and stays dim under the text.
     float t = uTime * 0.05;
-    float centre = -0.32 + 0.42 * screen.x + 0.1 * sin(screen.x * 2.2 + t * 6.0) + uProgress * 0.35;
+    float centre = -0.32 + 0.42 * screen.x + 0.1 * sin(screen.x * 2.2 + t * 6.0);
     float ribbon = 1.0 - smoothstep(0.1, 0.38, abs(screen.y - centre));
     float clearText = mix(0.3, 1.0, smoothstep(0.25, 0.8, uv.x));
-    float amount = ribbon * clearText * 0.85;
+    float amount = ribbon * clearText * 0.75;
 
-    gl_FragColor = vec4(mix(NIGHT, col, amount), 1.0);
+    gl_FragColor = vec4(mix(PAPER, min(col, vec3(1.0)), amount), 1.0);
   }
 `;

@@ -1,5 +1,5 @@
 import { AboutSection } from "@/app/(home)/_components/AboutSection";
-import { ButterflyLayer } from "@/app/(home)/_components/ButterflyLayer";
+import { RocketLayer } from "@/app/(home)/_components/RocketLayer";
 import { AdvantageSection } from "@/app/(home)/_components/AdvantageSection";
 import { ClientsSection } from "@/app/(home)/_components/ClientsSection";
 import { FaqSection } from "@/app/(home)/_components/FaqSection";
@@ -41,7 +41,7 @@ export default async function HomePage() {
       <FaqSection content={getHomeFaq()} jsonLd={getHomeFaqJsonLd()} />
       <FinalCta content={getHomeFinalCta()} />
       <RevealObserver />
-      <ButterflyLayer />
+      <RocketLayer />
     </div>
   );
 }

@@ -16,14 +16,31 @@
   font-family: var(--home-font-body);
 }
 
-/* The butterfly's canvas: over the page, under the site header, never in the way. */
-.butterfly-layer {
+/* The rocket's canvas: over the page and the header (it starts on the header
+   logo), never in the way of clicks. */
+.rocket-layer {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: 55;
   width: 100%;
   height: 100%;
   pointer-events: none;
+}
+
+/* While the rocket flies (useRocketScene sets data-rocket), the dart printed
+   in the footer logo is cut out: the rocket lands there and becomes it. The
+   header logo always keeps its own dart. The polygon is the mark's outline in
+   the logo's pixels, grown a hair. */
+html[data-rocket] .site-footer__word img {
+  --dart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2148 588' preserveAspectRatio='none'%3E%3Cpolygon points='900,8 524,250 788,192 848,254' stroke='%23000' stroke-width='10' stroke-linejoin='round'/%3E%3C/svg%3E");
+  -webkit-mask: linear-gradient(#000 0 0), var(--dart);
+  -webkit-mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0), var(--dart);
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  mask-composite: exclude;
 }
 
 .home :focus-visible {
@@ -32,9 +49,25 @@
   border-radius: 6px;
 }
 
+/* Same box as the header's nav and the footer, so every section starts at the
+   header logo's left edge. */
 .home-container {
-  width: min(100% - 2.5rem, 1180px);
+  width: 100%;
+  max-width: 1320px;
   margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+@media (min-width: 1280px) {
+  .home-container {
+    max-width: 1180px;
+  }
+}
+
+@media (min-width: 1536px) {
+  .home-container {
+    max-width: 1120px;
+  }
 }
 
 /* ---------- Buttons ---------- */
