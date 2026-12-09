@@ -658,7 +658,7 @@
 }
 
 /* The logo as a giant, solid wordmark across the whole width, cut by the
-   bottom edge of the page. logo.png has 8.1% empty space on each side, so the
+   bottom edge of the page. logo.svg has 8.1% empty space on each side, so the
    image is widened (1 / 0.842) and pulled left to put the letters edge to
    edge; the box keeps the top 74% of it. On the home page the rocket lands on
    its dart. */

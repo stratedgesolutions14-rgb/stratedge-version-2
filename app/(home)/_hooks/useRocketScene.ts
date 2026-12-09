@@ -19,10 +19,12 @@ import {
  * On arrival it sits still, flat, exactly on the dart of the header logo.
  * Scrolling alone moves it: as the page scrolls it folds into a 3D paper dart,
  * takes off and stitches its way down the page: through each section it rides
- * one of the empty margins beside the content, and between sections it swoops
- * across to the other margin, turning round in 3D (all in reverse as you
- * scroll up). It only crosses the content in those quick swoops. Its engine
- * idles when you stop.
+ * one of the empty margins beside the content, weaving across it as it goes
+ * down, and between sections it crosses to the other margin along the empty
+ * seam between them, turning round in 3D (all in reverse as you scroll up).
+ * It never flies over the content. It eases after the scroll at a calm pace,
+ * so at the end of the page you see it glide in and settle. Its engine idles
+ * when you stop.
  * As the footer comes into view it glides to the big StratEdge logo there and,
  * at the very bottom of the page, unfolds flat onto that logo's dart.
  *
@@ -144,7 +146,10 @@ export function useRocketScene(canvasRef: RefObject<HTMLCanvasElement | null>) {
     // ---------- Screen to world ----------
 
     let unitsPerPx = 1;
+    /** Where the content's text starts from the left edge of the window (px); -1 until measured. */
+    let contentLeft = -1;
     const resize = () => {
+      contentLeft = -1;
       renderer.setSize(window.innerWidth, window.innerHeight);
       camera.perspective({ aspect: window.innerWidth / window.innerHeight });
       unitsPerPx = (2 * CAMERA_Z * Math.tan((FOV * Math.PI) / 360)) / window.innerHeight;
@@ -158,9 +163,24 @@ export function useRocketScene(canvasRef: RefObject<HTMLCanvasElement | null>) {
 
     const headerLogo = () => document.querySelector<HTMLElement>("header a[href='/'] img");
     const footerLogo = () => document.querySelector<HTMLElement>(".site-footer__word img");
+    const footer = () => document.querySelector<HTMLElement>(".site-footer");
     const sections = Array.from(document.querySelectorAll<HTMLElement>(".home > section"));
     /** Which way it should face: 1 right, -1 left. */
     let heading = 1;
+    /** Crossing a seam between sections (it then faces the way it flies). */
+    let swooping = false;
+    /** Lifting off the header logo (it then faces the way it flies). */
+    let takingOff = false;
+    /** Which way it faces now: 1 right, -1 left. */
+    let facing = 1;
+
+    const containerLeft = () => {
+      if (contentLeft < 0) {
+        const box = document.querySelector<HTMLElement>(".home-container");
+        contentLeft = box ? box.getBoundingClientRect().left + parseFloat(getComputedStyle(box).paddingLeft) : 0;
+      }
+      return contentLeft;
+    };
 
     /** Target on screen (px) and size (px); how far it has left the header and landed (0 to 1). */
     const goal = { x: 0, y: 0, size: 0, flown: 0, landed: 0 };
@@ -171,49 +191,67 @@ export function useRocketScene(canvasRef: RefObject<HTMLCanvasElement | null>) {
       const max = Math.max(1, document.documentElement.scrollHeight - vh);
       const vw = window.innerWidth;
 
-      // Free flight: it stitches the page together. Through each section it
-      // rides down one of the empty margins beside the content (left, then
-      // right, then left...), and where one section gives way to the next it
-      // swoops across in an arc to the other margin, turning round to face
-      // the content again. It only crosses the content in those quick swoops.
-      const column = document.querySelector(".home-container")?.getBoundingClientRect().left ?? 0;
+      // Free flight: it stitches the page together without ever covering the
+      // content. Through each section it weaves down the empty margin beside
+      // the content (left, then right, then left...); where one section gives
+      // way to the next it crosses to the other margin along the empty seam
+      // between them, turning round to face the content again.
+      // The margin is the space left of the content's text (the container's
+      // edge plus its padding). On a phone that is only the 1rem padding, so
+      // the rocket shrinks and tucks into the edge, half off the screen, and
+      // shows itself fully only on the seams.
+      const margin = containerLeft();
       // Sized to fit the margin: the folded dart is about its size across.
-      let size = Math.max(small ? 36 : 48, Math.min(small ? 44 : 105, column * 0.72));
-      const inset = Math.max(size * 0.62, column / 2);
-      const side = (i: number) => (i % 2 === 0 ? inset : vw - inset);
+      let size = small ? 30 : Math.max(44, Math.min(100, margin * 0.7));
+      const outer = Math.min(size * 0.45, margin - size * 0.5 - 4);
+      const inner = Math.max(outer, margin - size * 0.5 - 4);
+      /** A point across a margin (0 its outer edge, 1 next to the content), left on even sections. */
+      const lane = (i: number, w: number) => {
+        const px = outer + (inner - outer) * w;
+        return i % 2 === 0 ? px : vw - px;
+      };
 
-      // The section under the middle of the window, how far down its margin
-      // the rocket is (0 to 1), and how far through the swoop to the next
-      // section (0 to 1). The swoop takes the last part of each section's
-      // scroll: a fixed, short stretch, so tall sections do not drag it out.
-      const mid = vh * 0.5;
-      const swoopPx = vh * 0.4;
+      // The section at the rocket's line (a little above the middle of the
+      // window), how far down its margin the rocket is (0 to 1), and how far
+      // across the seam to the next section (0 to 1). The crossing takes the
+      // last part of each section's scroll, while the seam rises from near the
+      // bottom of the window to the rocket's line.
+      const mid = vh * 0.35;
+      const swoopPx = vh * 0.5;
       let index = sections.length - 1;
       let down = 1;
       let swoop = 0;
+      let ride = vh;
+      let seam = mid;
       for (let i = 0; i < sections.length; i++) {
         const r = sections[i].getBoundingClientRect();
         if (r.bottom <= mid) continue;
         index = i;
-        const ride = Math.max(1, r.height - swoopPx);
+        ride = Math.max(1, r.height - swoopPx);
         down = clamp01((mid - r.top) / ride);
         swoop = i < sections.length - 1 ? clamp01((mid - r.top - ride) / swoopPx) : 0;
+        seam = r.bottom;
         break;
       }
 
-      const TOP = 0.24;
-      const BOTTOM = 0.68;
       let x: number;
       let y: number;
-      if (swoop <= 0) {
-        x = side(index);
-        y = vh * (TOP + (BOTTOM - TOP) * down);
+      swooping = swoop > 0;
+      if (!swooping) {
+        // Down the margin it drifts from the rocket's line to where the seam
+        // will be when the crossing starts, weaving across the margin and
+        // bobbing gently: about one weave per 1.2 screens of scroll. Each
+        // weave starts and ends at the margin's outer edge, so the crossings
+        // join on without a jump.
+        const weaves = Math.max(1, Math.round(ride / (vh * 1.2)));
+        const phase = down * weaves * Math.PI * 2;
+        x = lane(index, (1 - Math.cos(phase)) * 0.5);
+        y = mid + swoopPx * down - vh * 0.06 * Math.sin(phase);
       } else {
-        const c = smooth(swoop);
-        x = side(index) + (side(index + 1) - side(index)) * c;
-        // Up from the bottom of one margin to the top of the other, bowing
-        // upward in the middle like a thrown dart.
-        y = vh * (BOTTOM + (TOP - BOTTOM) * c) - vh * 0.12 * Math.sin(c * Math.PI);
+        // Across, riding the seam between the two sections, where there is
+        // only padding and no content.
+        x = lane(index, 0) + (lane(index + 1, 0) - lane(index, 0)) * smooth(swoop);
+        y = seam;
       }
       // Nose toward the content: right on the left margin, left on the right.
       heading = x < vw / 2 ? 1 : -1;
@@ -224,23 +262,67 @@ export function useRocketScene(canvasRef: RefObject<HTMLCanvasElement | null>) {
 
       // Take-off: from the header logo's dart over the first part of the scroll.
       let flown = 1;
+      takingOff = false;
       const start = markOf(headerLogo());
       if (start) {
         flown = smooth(clamp01(scrollY / (vh * TAKE_OFF_BY)));
-        x = start.x + (x - start.x) * flown;
-        y = start.y + (y - start.y) * flown;
+        // It jumps off the logo like someone leaping off a cliff: a small hop
+        // up and to the right over "Edge", then a fall that gathers pace just
+        // past the last "e", down below the header (a parabola). It moves
+        // sideways fastest at the start, so it is past the word before it
+        // drops and never touches the letters. Then it glides back under the
+        // header into its margin. Scrolled back up, it all runs in reverse and
+        // it drops onto the dart. The hop is small and stays inside the window.
+        const u = flown;
+        const goalX = x;
+        const goalY = y;
+        const logo = headerLogo()!.getBoundingClientRect();
+        const headerBottom = document.querySelector("header")?.getBoundingClientRect().bottom ?? logo.bottom;
+        const drop = { x: logo.right + size * 0.6, y: Math.max(headerBottom + size * 0.9, start.y + size) };
+        const JUMP = 0.55;
+        if (u < JUMP) {
+          const s = u / JUMP;
+          const fall = drop.y - start.y;
+          // A small hop, and never so high that it leaves the top of the window.
+          const hop = Math.max(0, Math.min(size * 0.3, fall * 0.12, start.y - size * 0.6));
+          // y = start + A·s + B·s², ending at the drop point, topping out `hop` above the dart.
+          const A = -2 * hop - 2 * Math.sqrt(Math.max(0, hop * hop + hop * fall));
+          const B = fall - A;
+          x = start.x + (drop.x - start.x) * (1 - (1 - s) ** 3);
+          y = start.y + A * s + B * s * s;
+        } else {
+          // From falling straight down it curves round into the margin.
+          // Ease-out: it keeps the pace of its fall going into the turn.
+          const s = 1 - (1 - (u - JUMP) / (1 - JUMP)) ** 2;
+          const bend = { x: drop.x, y: Math.max(drop.y, goalY) };
+          x = (1 - s) ** 2 * drop.x + 2 * (1 - s) * s * bend.x + s * s * goalX;
+          y = (1 - s) ** 2 * drop.y + 2 * (1 - s) * s * bend.y + s * s * goalY;
+        }
+        takingOff = u > 0 && u < 1;
         size = start.size + (size - start.size) * flown;
       }
 
-      // Landing: from well before the footer logo comes in, to the end of the
-      // page, where it lies exactly on that logo's dart.
+      // Landing: spread over the whole footer, from when its top reaches the
+      // middle of the window to the end of the page, where it lies exactly on
+      // the logo's dart. On a phone the footer is several screens tall, so the
+      // rocket keeps flying the whole way down instead of snapping on at the end.
       let landed = 0;
       const end = markOf(footerLogo());
       if (end) {
-        const from = end.y + scrollY - vh * 1.6;
-        landed = max <= from ? (scrollY >= max - 1 ? 1 : 0) : smooth(clamp01((scrollY - from) / (max - from)));
-        x += (end.x - x) * landed;
-        y += (end.y - y) * landed;
+        const footerTop = (footer()?.getBoundingClientRect().top ?? Infinity) + scrollY;
+        const from = Math.min(end.y + scrollY - vh * 1.6, footerTop - vh * 0.5);
+        const p = max <= from ? (scrollY >= max - 1 ? 1 : 0) : clamp01((scrollY - from) / (max - from));
+        // A gentle ease (not the steep smootherstep) so the approach reads as one steady glide.
+        landed = p * p * (3 - 2 * p);
+        // Until the logo scrolls up into view, aim at the bottom of the window
+        // rather than below it, so the rocket waits in sight for the logo.
+        // The cap fades out as it lands, so it still ends exactly on the dart.
+        const endY = end.y + (Math.min(end.y, vh * 0.86) - end.y) * (1 - landed);
+        // It comes down its margin first and only slides in over the footer
+        // for the last part, so it does not sweep across the footer's links.
+        const across = smooth(clamp01((landed - 0.35) / 0.65));
+        x += (end.x - x) * across;
+        y += (endY - y) * landed;
         size += (end.size - size) * landed;
       }
 
@@ -350,47 +432,61 @@ export function useRocketScene(canvasRef: RefObject<HTMLCanvasElement | null>) {
       lastScroll = window.scrollY;
       scrollSpeed += (Math.abs(scrolled) / Math.max(dt, 1e-3) - scrollSpeed) * Math.min(1, dt * 6);
 
-      // On a logo it is held there exactly; in flight it eases after its goal,
-      // smooth but never far behind. It starts where the scroll puts it,
-      // never flying in from elsewhere.
-      const free = goal.flown * (1 - goal.landed);
-      if (!started || reduceMotion || free < 0.02) {
+      // On the header logo it is held there exactly. Everywhere else it eases
+      // after its goal at a calm pace, so a fast scroll or a flick to the end
+      // of the page never throws it about: it catches up in a glide, and at
+      // the end you watch it settle onto the footer logo.
+      // Landing is cubed so it keeps flying folded through most of the footer
+      // and only unfolds over the last stretch of the scroll.
+      const free = goal.flown * (1 - goal.landed ** 3);
+      if (!started || reduceMotion || goal.flown < 0.02) {
         pos.x = goal.x;
         pos.y = goal.y;
         pos.vx = 0;
         pos.vy = 0;
+        pose.size = goal.size;
         started = true;
       } else {
         // Exponential easing: stable however long a frame takes. Its speed
-        // (px per second) steers the rocket and its exhaust.
-        const ease = 1 - Math.exp(-dt * (6 + (1 - free) * 30));
+        // (px per second) steers the rocket and its exhaust. A little firmer
+        // as it lands, so it still comes to rest on the logo in about a second.
+        // Lifting off it keeps close to its curve, so it cannot cut the corner
+        // across the logo's letters.
+        const ease = 1 - Math.exp(-dt * (takingOff ? 16 : 3 + goal.landed * 2.5));
         const nx = pos.x + (goal.x - pos.x) * ease;
         const ny = pos.y + (goal.y - pos.y) * ease;
-        const blend = Math.min(1, dt * 10);
+        const blend = Math.min(1, dt * 8);
         pos.vx += ((nx - pos.x) / Math.max(dt, 1e-3) - pos.vx) * blend;
         pos.vy += ((ny - pos.y) / Math.max(dt, 1e-3) - pos.vy) * blend;
         pos.x = nx;
         pos.y = ny;
+        pose.size += (goal.size - pose.size) * ease;
       }
 
-      pose.size = goal.size;
-      fold.value = free;
+      // It stays folded until it is really on the logo, then lies down flat.
+      const away = clamp01(Math.hypot(goal.x - pos.x, goal.y - pos.y) / Math.max(pose.size, 1));
+      const foldTo = Math.max(free, away * goal.flown);
+      fold.value = reduceMotion ? foldTo : fold.value + (foldTo - fold.value) * Math.min(1, dt * 4);
       opacity.value = 1;
 
-      // It faces the content from whichever margin it rides; while swooping
-      // across it faces the way it flies, so it turns round in 3D on the way.
-      let facing = heading;
-      if (Math.abs(pos.vx) > 120) facing = pos.vx > 0 ? 1 : -1;
+      // Down a margin it faces the content; crossing a seam it faces the way
+      // it flies, so it turns round in 3D on the way over.
+      const turning = swooping || takingOff;
+      if (turning && Math.abs(pos.vx) > 80) facing = pos.vx > 0 ? 1 : -1;
+      else if (!turning) facing = heading;
       const follow = reduceMotion ? 1 : Math.min(1, dt * 3);
-      pose.yaw += ((facing > 0 ? 0 : Math.PI) * free - pose.yaw) * follow;
-      const pitch = Math.max(-0.45, Math.min(0.45, -pos.vy * 0.0014)) * free;
+      // Everything below fades out with the fold, so it lies flat on the logo.
+      const f = fold.value;
+      pose.yaw += ((facing > 0 ? 0 : Math.PI) * f - pose.yaw) * follow;
+      const pitch = Math.max(-0.4, Math.min(0.4, -pos.vy * 0.0012)) * f;
       pose.pitch += (pitch - pose.pitch) * follow;
       // Rolled so the top of the wings faces the viewer whichever way it
       // flies, banking a little more when it moves fast.
-      const bank = reduceMotion ? 0.8 : 0.8 + Math.sin(t * 0.8) * 0.12 + Math.min(Math.abs(pos.vx) * 0.0004, 0.3);
-      pose.roll += (facing * bank * free - pose.roll) * follow;
+      const lean = Math.min(Math.abs(pos.vx) * 0.0004, 0.3);
+      const bank = reduceMotion ? 0.8 : 0.8 + Math.sin(t * 0.8) * 0.12 + lean;
+      pose.roll += (facing * bank * f - pose.roll) * follow;
 
-      const thrust = reduceMotion ? 0 : Math.min(1, 0.2 + scrollSpeed / 1800 + Math.hypot(pos.vx, pos.vy) / 1200) * free;
+      const thrust = reduceMotion ? 0 : Math.min(1, 0.2 + scrollSpeed / 2400 + Math.hypot(pos.vx, pos.vy) / 1500) * f;
       pose.thrust += (thrust - pose.thrust) * Math.min(1, dt * 5);
 
       place();

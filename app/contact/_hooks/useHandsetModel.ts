@@ -21,7 +21,7 @@ const CUP_TIP = 0.42;
 
 /**
  * Renders a classic landline handset into `canvasRef`: two round cups with
- * grilles joined by a curved handle, in glossy violet. As it hangs it turns
+ * grilles joined by a curved handle, in the glossy StratEdge gradient. As it hangs it turns
  * slowly on its cord, and a swing makes it twist further. Every turn is about
  * the point where the cord goes in, so it stays on its cord. Renders once,
  * still, with reduced motion; otherwise animates only while on screen.

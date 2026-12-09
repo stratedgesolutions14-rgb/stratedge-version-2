@@ -31,7 +31,7 @@ export function Footer() {
       <div className="site-footer__inner">
         <div className="site-footer__grid">
           <div>
-            <Image src="/images/logo.png" alt="StratEdge" width={180} height={48} className="h-auto w-[180px]" loading="lazy" />
+            <Image src="/images/logo.svg" alt="StratEdge" width={180} height={48} className="h-auto w-[180px]" loading="lazy" />
             <p className="site-footer__about">
               A trusted digital marketing company and web development company in
               Coimbatore, delivering high-performance websites that drive business
@@ -103,7 +103,7 @@ export function Footer() {
         </div>
       </div>
       <div className="site-footer__word" aria-hidden="true">
-        <Image src="/images/logo.png" alt="" width={2148} height={588} sizes="100vw" loading="lazy" />
+        <Image src="/images/logo.svg" alt="" width={2148} height={588} sizes="100vw" loading="lazy" />
       </div>
     </footer>
   );

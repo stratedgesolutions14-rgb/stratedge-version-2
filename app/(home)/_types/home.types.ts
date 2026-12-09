@@ -20,8 +20,8 @@ export type HomeHero = {
   paragraphs: string[];
   primary: HomeLink;
   secondary: HomeLink;
-  /** The services the hero's panel builds, one after another, in this order. */
-  builds: { title: string; icon: HomeServiceIcon }[];
+  /** Service titles the hero's ticker rolls through, in this order. */
+  services: string[];
 };
 
 export type HomeServiceIcon = "web" | "seo" | "app" | "billing" | "erp" | "social" | "ads" | "video";
@@ -92,18 +92,10 @@ export type HomeFaq = {
   items: FaqItem[];
 };
 
-/** A point on the route to the milestone, in the route's SVG units. */
-export type JourneyPoint = {
-  x: number;
-  y: number;
-};
-
 export type HomeFinalCta = {
   title: string;
-  /** The process steps, as the stops on the route to the milestone. */
+  /** The process steps, listed as ticks under the buttons. */
   journey: ProcessStep[];
-  /** The route's last stop: the milestone itself. */
-  goal: string;
   text: string;
   primary: HomeLink;
   secondary: HomeLink;

@@ -17,8 +17,6 @@ type ContactHeroProps = {
 export function ContactHero({ content }: ContactHeroProps) {
   return (
     <section className="ct-hero" aria-labelledby="ct-title">
-      <span className="ct-hero__glow" aria-hidden="true" />
-
       <div className="ct-hero__inner">
         <div className="ct-hero__copy">
           <nav className="ct-crumbs" aria-label="Breadcrumb">

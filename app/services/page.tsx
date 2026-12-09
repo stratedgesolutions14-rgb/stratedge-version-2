@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { ServicePageHero } from "@/components/sections/ServicePageHero";
 import { ServicesSection } from "@/components/sections/ServicesSection";
+import { ServicesHero } from "@/app/services/_components/ServicesHero";
+import { getServicesHeroContent } from "@/app/services/_services/servicesHero.service";
 
 export const metadata: Metadata = {
   
@@ -12,13 +13,7 @@ export const metadata: Metadata = {
 export default function ServicesPage() {
   return (
     <>
-      <ServicePageHero
-        title="Services"
-        breadcrumbs={[
-          { label: "Home", href: "/" },
-          { label: "SERVICES" },
-        ]}
-      />
+      <ServicesHero content={getServicesHeroContent()} />
       <ServicesSection
         className="bg-white py-10"
         subtitle="What We Provide"

@@ -8,6 +8,8 @@ import {
   EMPTY_CONTACT_FORM,
   getContactBlank,
   getFieldErrors,
+  getToggledSubject,
+  getTopicPicked,
 } from "@/app/contact/_services/contactForm.service";
 import type {
   ContactBlankName,
@@ -94,24 +96,39 @@ export function ContactSection({ topics }: ContactSectionProps) {
   const blank = (name: ContactBlankName) => {
     const field = getContactBlank(name);
     const id = `contact-${name}`;
+    const shared = {
+      id,
+      name,
+      value: formValues[name],
+      placeholder: field.placeholder,
+      className: "ct-blank__input",
+      "data-filled": Boolean(formValues[name].trim()),
+      "aria-invalid": Boolean(errors[name]),
+      "aria-describedby": errors[name] ? `${id}-error` : undefined,
+    };
     return (
       <span className="ct-blank">
         <label htmlFor={id} className="sr-only">
           {field.label}
         </label>
-        <input
-          id={id}
-          name={name}
-          type={field.type ?? "text"}
-          autoComplete={field.autoComplete}
-          value={formValues[name]}
-          placeholder={field.placeholder}
-          className="ct-blank__input"
-          data-filled={Boolean(formValues[name].trim())}
-          aria-invalid={Boolean(errors[name])}
-          aria-describedby={errors[name] ? `${id}-error` : undefined}
-          onChange={(e) => setFieldValue(name, e.target.value)}
-        />
+        {field.multiline ? (
+          // Wraps when long; still one line of text, so Enter does not add a new line.
+          <textarea
+            {...shared}
+            rows={1}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") e.preventDefault();
+            }}
+            onChange={(e) => setFieldValue(name, e.target.value.replace(/\s*\n\s*/g, " "))}
+          />
+        ) : (
+          <input
+            {...shared}
+            type={field.type ?? "text"}
+            autoComplete={field.autoComplete}
+            onChange={(e) => setFieldValue(name, e.target.value)}
+          />
+        )}
       </span>
     );
   };
@@ -153,14 +170,14 @@ export function ContactSection({ topics }: ContactSectionProps) {
             <p className="ct-letter__line">
               I&apos;d like to talk about {blank("subject")}.
             </p>
-            <div className="ct-topics" role="group" aria-label="Pick a subject">
+            <div className="ct-topics" role="group" aria-label="Pick one or more services">
               {topics.map((topic) => (
                 <button
                   key={topic}
                   type="button"
                   className="ct-topic"
-                  aria-pressed={formValues.subject === topic}
-                  onClick={() => setFieldValue("subject", topic)}
+                  aria-pressed={getTopicPicked(formValues.subject, topic)}
+                  onClick={() => setFieldValue("subject", getToggledSubject(formValues.subject, topic))}
                 >
                   {topic}
                 </button>

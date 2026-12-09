@@ -1,0 +1,468 @@
+/*
+ * Services page hero (ServicesHero): every service is a glass panel on a 3D
+ * ring that turns one panel at a time. The panel in front lights up in its
+ * colour (--accent), and the whole hero's light follows that colour.
+ */
+
+.svh {
+  --svh-night: #090820;
+  --svh-pink: #e84f78;
+  --svh-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Panels are sized from the screen height, so the ring and its caption fit on short screens too. */
+  --panel-h: clamp(11rem, 32vh, 16rem);
+  --panel-w: calc(var(--panel-h) * 0.81);
+  /* Ring radius: wide enough that neighbouring panels leave a gap. */
+  --radius: calc(var(--panel-w) * 1.7);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(50rem 30rem at 50% 62%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+    radial-gradient(40rem 30rem at 0% 0%, rgb(139 63 149 / 0.25), transparent 70%),
+    var(--svh-night);
+  color: #fff;
+  transition: background-color 600ms ease;
+}
+
+/* A faint perspective grid running back to the horizon behind the ring. */
+.svh::before {
+  content: "";
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  bottom: -10%;
+  height: 60%;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.07) 1px, transparent 1px);
+  background-size: 3.5rem 3.5rem;
+  transform: perspective(600px) rotateX(62deg);
+  transform-origin: 50% 0;
+  mask: linear-gradient(transparent, #000 30%, #000 60%, transparent);
+}
+
+.svh__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100% - 2rem, 1180px);
+  margin-inline: auto;
+  padding-block: clamp(2rem, 4vw, 3rem) clamp(2rem, 4vw, 3rem);
+}
+
+/* ---------- Heading ---------- */
+
+.svh__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 3rem;
+  width: 100%;
+}
+
+.svh__crumbs ol {
+  display: flex;
+  gap: 0.6rem;
+  color: rgb(255 255 255 / 0.6);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.svh__crumbs li + li::before {
+  content: "/";
+  margin-right: 0.6rem;
+  color: rgb(255 255 255 / 0.3);
+}
+
+.svh__crumbs a:hover,
+.svh__crumbs [aria-current] {
+  color: #fff;
+}
+
+.svh__title {
+  margin-top: 0.75rem;
+  background: linear-gradient(100deg, #fff 30%, #ffb3c6 60%, #d9a6ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: min(clamp(3rem, 1.5rem + 5vw, 6rem), 13vh);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+
+.svh__lead {
+  max-width: 26rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--accent);
+  color: rgb(255 255 255 / 0.7);
+  font-size: 1rem;
+  line-height: 1.65;
+  transition: border-color 600ms ease;
+}
+
+/* ---------- The ring ---------- */
+
+.svh__stage {
+  position: relative;
+  width: 100%;
+  height: calc(var(--panel-h) + 4rem);
+  margin-top: clamp(1rem, 3vh, 2rem);
+  perspective: 1500px;
+  perspective-origin: 50% 25%;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.svh__stage[data-dragging] {
+  cursor: grabbing;
+}
+
+/* The light pooled on the floor under the ring, in the front panel's colour. */
+.svh__floor {
+  position: absolute;
+  left: 50%;
+  bottom: 0.5rem;
+  width: min(48rem, 90%);
+  height: 6rem;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 45%, transparent), transparent);
+  filter: blur(18px);
+  transition: background 600ms ease;
+}
+
+.svh__tilt {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(-6deg);
+}
+
+.svh__ring {
+  position: absolute;
+  left: 50%;
+  top: 1.75rem;
+  width: var(--panel-w);
+  height: var(--panel-h);
+  margin-left: calc(var(--panel-w) / -2);
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--radius) * -1)) rotateY(var(--turn));
+  transition: transform 1100ms var(--svh-smooth);
+}
+
+.svh__stage[data-dragging] .svh__ring {
+  transition: none;
+}
+
+.svh__panel {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateY(calc(var(--i) * 360deg / var(--n))) translateZ(var(--radius));
+}
+
+.svh__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 1.1rem 1.4rem;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 1.4rem;
+  background:
+    radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.02)),
+    rgb(14 12 44 / 0.88);
+  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.9);
+  color: #fff;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  opacity: calc(1 - var(--away) * 0.25);
+  transition:
+    opacity 700ms ease,
+    border-color 600ms ease,
+    box-shadow 600ms ease;
+  -webkit-user-drag: none;
+}
+
+.svh__panel[data-on] .svh__face {
+  border-color: color-mix(in srgb, var(--accent) 75%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent),
+    0 40px 80px -30px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+/* A sheen that sweeps across the front panel each time it arrives. */
+.svh__panel[data-on] .svh__face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.16) 50%, transparent 65%);
+  background-size: 250% 100%;
+  animation: svh-sheen 1.4s 300ms var(--svh-smooth) both;
+  pointer-events: none;
+}
+
+.svh__face:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+/* The icon: copies stacked back in depth, so it stands off the glass like a solid badge. */
+.svh__icon {
+  position: relative;
+  display: block;
+  width: calc(var(--panel-w) * 0.42);
+  height: calc(var(--panel-w) * 0.42);
+  margin: auto;
+  transform-style: preserve-3d;
+  transform: translateZ(1.5rem);
+  transition: transform 900ms var(--svh-smooth);
+}
+
+.svh__panel[data-on] .svh__icon {
+  transform: translateZ(3.5rem) rotateY(-14deg) rotateX(8deg);
+  animation: svh-bob 4s 1s ease-in-out infinite;
+}
+
+.svh__icon svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke-width: 1.6;
+  color: color-mix(in srgb, var(--accent) 55%, #1a0f3a);
+  transform: translateZ(calc(var(--l) * -2.4px));
+}
+
+/* The panel's glass back, seen on the far side of the ring. */
+.svh__back {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: 1.4rem;
+  background:
+    radial-gradient(80% 60% at 50% 50%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 75%),
+    rgb(14 12 44 / 0.45);
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  opacity: 0.35;
+}
+
+.svh__back svg {
+  width: 3rem;
+  height: 3rem;
+  color: color-mix(in srgb, var(--accent) 60%, transparent);
+  stroke-width: 1.4;
+  transform: scaleX(-1);
+}
+
+/* The front copy is the bright face of the icon. */
+.svh__icon svg:first-child {
+  color: var(--accent);
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 70%, transparent));
+}
+
+.svh__name {
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+
+/* ---------- Caption under the ring ---------- */
+
+.svh__caption {
+  display: grid;
+  grid-template-columns: auto minmax(0, 40rem) auto;
+  align-items: center;
+  gap: clamp(1rem, 4vw, 3rem);
+  margin-top: 0;
+}
+
+.svh__detail {
+  text-align: center;
+  animation: svh-in 600ms var(--svh-smooth) both;
+}
+
+.svh__cap-name {
+  font-size: clamp(1.5rem, 1rem + 1.6vw, 2.2rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.svh__text {
+  margin-top: 0.5rem;
+  color: rgb(255 255 255 / 0.7);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.svh__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1rem;
+  padding: 0.7rem 1.3rem;
+  border-radius: 999px;
+  background: linear-gradient(110deg, var(--accent), color-mix(in srgb, var(--accent) 40%, #8b3f95));
+  color: #0b0a24;
+  font-size: 0.92rem;
+  font-weight: 800;
+  box-shadow: 0 14px 34px -14px var(--accent);
+  transition: translate 300ms var(--svh-smooth), box-shadow 300ms ease;
+}
+
+.svh__cta:hover {
+  translate: 0 -2px;
+  box-shadow: 0 18px 40px -12px var(--accent);
+}
+
+.svh__cta svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.svh__arrow {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.05);
+  color: #fff;
+  cursor: pointer;
+  transition: background 300ms ease, border-color 300ms ease, color 300ms ease;
+}
+
+.svh__arrow:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #0b0a24;
+}
+
+.svh__arrow svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.svh__dots {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.svh__dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.25);
+  cursor: pointer;
+  transition: width 500ms var(--svh-smooth), background 400ms ease;
+}
+
+.svh__dot[aria-pressed="true"] {
+  width: 1.8rem;
+  background: var(--accent);
+}
+
+/* ---------- Smaller screens: a smaller ring ---------- */
+
+@media (max-width: 900px) {
+  .svh {
+    --panel-h: clamp(10rem, 30vh, 13rem);
+  }
+
+  .svh__icon {
+    width: 4rem;
+    height: 4rem;
+  }
+
+  .svh__name {
+    font-size: 0.92rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .svh {
+    --panel-h: 11rem;
+  }
+
+  .svh__icon {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .svh__name {
+    font-size: 0.8rem;
+  }
+
+  .svh__face {
+    padding: 0.8rem;
+  }
+
+  .svh__caption {
+    grid-template-columns: auto 1fr auto;
+    gap: 0.75rem;
+  }
+
+  .svh__arrow {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .svh__text {
+    font-size: 0.92rem;
+  }
+}
+
+@keyframes svh-sheen {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -20% 0;
+  }
+}
+
+@keyframes svh-bob {
+  50% {
+    transform: translateZ(4.2rem) rotateY(10deg) rotateX(-4deg);
+  }
+}
+
+@keyframes svh-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svh__ring,
+  .svh__icon,
+  .svh__face,
+  .svh__dot {
+    transition: none;
+  }
+
+  .svh__panel[data-on] .svh__icon,
+  .svh__panel[data-on] .svh__face::after,
+  .svh__detail {
+    animation: none;
+  }
+}

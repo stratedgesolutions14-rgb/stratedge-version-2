@@ -1,6 +1,6 @@
 /*
  * The 3D telephone handset on the contact page (see useHandsetModel): its
- * shape, and the shaders for its satin violet plastic.
+ * shape, and the shaders for its glossy plastic in the StratEdge gradient.
  *
  * Model units: the handset hangs from its cord at (0, HANDSET_TOP), the
  * mouthpiece end up and the earpiece end down. Its face (the side held to
@@ -73,17 +73,22 @@ export const HANDSET_VERTEX = /* glsl */ `
   attribute float face;
   varying float vFace;
   #endif
+  uniform mat4 modelMatrix;
   uniform mat4 modelViewMatrix;
   uniform mat4 projectionMatrix;
   uniform mat3 normalMatrix;
   varying vec3 vNormal;
   varying vec3 vLocal;
+  varying float vHeight;
 
   void main() {
     #ifdef CUP
     vFace = face;
     #endif
     vLocal = position;
+    // Height in the scene: the handset hangs upright, so this runs from its
+    // earpiece (bottom) to its mouthpiece and cord (top).
+    vHeight = (modelMatrix * vec4(position, 1.0)).y;
     vNormal = normalize(normalMatrix * normal);
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
@@ -91,19 +96,29 @@ export const HANDSET_VERTEX = /* glsl */ `
 
 export const HANDSET_FRAGMENT = /* glsl */ `
   precision highp float;
+  const float HEIGHT_TOP = ${HANDSET_TOP.toFixed(2)};
+  const float HEIGHT_BOTTOM = ${HANDSET_BOTTOM.toFixed(2)};
   varying vec3 vNormal;
   varying vec3 vLocal;
+  varying float vHeight;
   #ifdef CUP
   varying float vFace;
   #endif
 
-  const vec3 VIOLET = vec3(0.36, 0.16, 0.62);
+  // StratEdge brand colours: red #c2001b, pink #e84f78, purple #8b3f95.
+  const vec3 RED = vec3(0.76, 0.0, 0.106);
+  const vec3 PINK = vec3(0.91, 0.31, 0.47);
+  const vec3 PURPLE = vec3(0.545, 0.247, 0.584);
 
   void main() {
     vec3 n = normalize(vNormal);
     if (!gl_FrontFacing) n = -n;
     vec3 v = vec3(0.0, 0.0, 1.0);
-    vec3 base = VIOLET;
+    // The brand gradient along the handset: red at the mouthpiece and cord,
+    // through pink, to purple at the earpiece.
+    float g = clamp((vHeight - HEIGHT_BOTTOM) / (HEIGHT_TOP - HEIGHT_BOTTOM), 0.0, 1.0);
+    vec3 base = mix(PURPLE, PINK, smoothstep(0.0, 0.55, g));
+    base = mix(base, RED, smoothstep(0.5, 1.0, g));
     float holes = 0.0;
 
     #ifdef CUP

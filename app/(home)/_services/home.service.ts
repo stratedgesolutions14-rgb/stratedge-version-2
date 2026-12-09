@@ -42,7 +42,7 @@ export function getHomeHero(): HomeHero {
     ],
     primary: { label: "Let's Talk Business", href: CONTACT_HREF },
     secondary: { label: "Explore Our Services", href: "#services" },
-    builds: serviceCopy.map(({ title, icon }) => ({ title, icon })),
+    services: serviceCopy.map(({ title }) => title),
   };
 }
 
@@ -242,7 +242,6 @@ export function getHomeFinalCta(): HomeFinalCta {
   return {
     title: "Your Next Business Milestone Starts Here.",
     journey: getHomeProcess().steps,
-    goal: "Milestone",
     text: "Have an idea, a challenge, or a project in mind? Let's bring the right technology and digital strategy together to make it happen.",
     primary: { label: "Start a Project", href: "/contact#ct-form" },
     secondary: { label: "Contact Our Team", href: CONTACT_HREF },

@@ -45,27 +45,12 @@
   color: #fff;
 }
 
-.ct-hero__glow {
-  position: absolute;
-  z-index: -1;
-  top: 10%;
-  right: -12%;
-  width: 56rem;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    rgb(194 0 27 / 0.4),
-    rgb(139 63 149 / 0.24) 55%,
-    transparent
-  );
-  pointer-events: none;
-}
-
 .ct-hero__inner {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  align-items: start;
+  /* Both columns run the same height and end together, so the office links
+     under the phone sit on the same line as the email link. */
+  align-items: stretch;
   gap: 2rem clamp(2rem, 5vw, 4rem);
   width: min(100% - 2rem, 1180px);
   margin-inline: auto;
@@ -74,6 +59,7 @@
 .ct-hero__copy {
   display: grid;
   justify-items: start;
+  align-content: end;
   gap: 1.25rem;
   padding-top: clamp(6rem, 11vw, 9rem);
 }
@@ -167,12 +153,15 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  /* The phone hangs from the top; the office links sit at the bottom, level
+     with the email link in the text column. */
+  justify-content: space-between;
 }
 
 .ct-hang__art {
-  width: 18.75rem;
-  height: 33rem;
-  margin-bottom: 1.5rem;
+  width: 14rem;
+  height: 26rem;
+  margin-bottom: 0.5rem;
   overflow: visible;
   filter: drop-shadow(0 1.2rem 1.4rem rgb(0 0 0 / 0.45));
 }
@@ -198,23 +187,24 @@
   cursor: grabbing;
 }
 
-/* A coiled cord in dark plum rubber: dark strands behind, glossy
-   strands in front with a thin highlight, so the coil reads as solid. */
+/* A coiled cord in deep brand-red rubber, matching the handset's mouthpiece:
+   dark strands behind, glossy strands in front with a thin highlight, so the
+   coil reads as solid. */
 .ct-cord__back,
 .ct-cord__front,
 .ct-cord__shine {
-  stroke: rgb(220 190 255 / 0.18);
+  stroke: rgb(255 190 205 / 0.18);
   stroke-width: 1;
   transform: translate(-0.8px, -0.9px);
 }
 
 .ct-cord__back {
-  stroke: #140a1f;
+  stroke: #24060d;
   stroke-width: 4.4;
 }
 
 .ct-cord__front {
-  stroke: #4a2d6b;
+  stroke: #8a1027;
   stroke-width: 4.8;
 }
 
@@ -234,7 +224,7 @@
   flex-direction: column;
   align-items: center;
   width: 100%;
-  padding-top: 4.75rem;
+  padding-top: 4.25rem;
 }
 
 .ct-call__hint,
@@ -526,6 +516,8 @@
 
 .ct-letter {
   display: grid;
+  /* One column that never grows past the card, however long a blank gets. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.35rem;
 }
 
@@ -551,6 +543,25 @@
   color: var(--ct-purple);
   font: inherit;
   outline: none;
+}
+
+/* A blank that can run long (the subject, with several services picked):
+   it grows with its text up to the line's width, then wraps onto more lines. */
+textarea.ct-blank__input {
+  display: inline-block;
+  vertical-align: top;
+  resize: none;
+  overflow: hidden;
+  line-height: inherit;
+}
+
+/* Browsers that cannot size a box to its text: a full-width blank of two lines. */
+@supports not (field-sizing: content) {
+  textarea.ct-blank__input {
+    width: 100%;
+    height: calc(2lh + 3px);
+    overflow-y: auto;
+  }
 }
 
 .ct-blank__input::placeholder {
@@ -606,6 +617,12 @@
   border-color: transparent;
   background: var(--ct-gradient);
   color: #fff;
+}
+
+/* Several can be picked: each picked one shows a tick. */
+.ct-topic[aria-pressed="true"]::before {
+  content: "✓";
+  margin-right: 0.4rem;
 }
 
 /* The message is written on ruled notepaper. */

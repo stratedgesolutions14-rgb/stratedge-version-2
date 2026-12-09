@@ -26,4 +26,6 @@ export type ContactBlank = {
   placeholder: string;
   type?: string;
   autoComplete?: string;
+  /** Wraps onto more lines when long, instead of running off the card. */
+  multiline?: boolean;
 };

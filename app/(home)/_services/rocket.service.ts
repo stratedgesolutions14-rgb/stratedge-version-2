@@ -11,7 +11,7 @@
  * 1 unit = the mark's width.
  */
 
-/** Where the dart sits in the logo images (logo.png is the same at 1/3 size). */
+/** Where the dart sits in the logo images (logo.svg and white_logo.png share this size). */
 const LOGO = { width: 2148, height: 588 };
 const MARK = { left: 548, top: 20, width: 340, height: 220 };
 

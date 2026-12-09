@@ -75,7 +75,7 @@ export function Navbar() {
       >
         <Link href="/" className="shrink-0">
           <Image
-            src="/images/logo.png"
+            src="/images/logo.svg"
             alt="StratEdge Solutions home"
             width={170}
             height={47}

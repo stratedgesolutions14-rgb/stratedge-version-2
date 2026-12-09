@@ -3,10 +3,11 @@ import { Fragment } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import type { ServicePageContent } from "@/types/servicePage.types";
 import { SvMotion } from "@/app/services/_components/SvMotion";
-import { brandOf, brandSvg } from "@/services/brandLogos.service";
+import { IntroNetwork } from "@/app/services/_components/IntroNetwork";
 import { PhoneDemo } from "@/app/services/_components/PhoneDemo";
 import { ErpDemo } from "@/app/services/_components/ErpDemo";
 import { FaqChat } from "@/app/services/_components/FaqChat";
+import { ServiceFinal } from "@/app/services/_components/ServiceFinal";
 import { HeroVisual } from "@/components/sections/ServiceHeroVisual";
 import { Coverflow, CubeRoll, FlipDuo, FlipGrid, PanelWall, PlatformOrbit, ProcessPrism, WhyStack } from "@/app/services/_components/Sections";
 import "@/app/services/_styles/service-landing.css";
@@ -87,7 +88,6 @@ const erpIndustries: Record<string, { short: string; features: string[] }> = {
   "Logistics & Distribution Businesses": { short: "Logistics & Distribution", features: ["Order processing", "Procurement", "Dispatch", "Customer information"] },
 };
 
-const chipHues = ["#38d6ff", "#fb315c", "#c78cfa", "#ffc857", "#7ef0a6", "#ff7a3d"];
 const css = (o: Record<string, string | number>) => o as React.CSSProperties;
 
 /** Splits text into words that slide up one after another. */
@@ -304,17 +304,7 @@ export function ServiceLanding({ c, url }: { c: ServicePageContent; url: string 
             <Head title={c.intro.title} center={false} light />
             <div className="sv-intro__stage">
               <div className="sv-hero__halo" aria-hidden="true" />
-              <ul className="sv-chips" aria-hidden="true">
-                {heroChips[c.kind].map((t, i) => {
-                  const logo = brandOf(`${t} `);
-                  return (
-                    <li key={t} className={`sv-chip sv-chip--${i}`} style={css({ "--i": i, "--c": chipHues[i % chipHues.length] })}>
-                      {logo ? <span className="sv-chip__logo" dangerouslySetInnerHTML={{ __html: brandSvg[logo] }} /> : <i />}
-                      {t}
-                    </li>
-                  );
-                })}
-              </ul>
+              <IntroNetwork name={c.name} labels={heroChips[c.kind]} />
             </div>
           </div>
           <div className="sv-intro__body">
@@ -420,31 +410,7 @@ export function ServiceLanding({ c, url }: { c: ServicePageContent; url: string 
       </section>
 
       {/* ───────── FINAL CTA — zooms to full screen ───────── */}
-      <section className="sv-final" data-zoom>
-        <div className="sv-final__sticky">
-          <div className="sv-final__card">
-            <svg className="sv-final__ring" viewBox="0 0 200 200" aria-hidden="true">
-              <defs>
-                <path id={`sv-ring-${c.kind}`} d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0" />
-              </defs>
-              <text>
-                <textPath href={`#sv-ring-${c.kind}`}>{`${c.final.cta} ✦ ${c.final.cta} ✦ `}</textPath>
-              </text>
-            </svg>
-            <div className="sv-final__copy">
-              <h2 className="sv-h2 font-heading">{c.final.title}</h2>
-              {c.final.paragraphs.map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
-              <div className="sv-hero__ctas">
-                <Link href={CONTACT} className="sv-btn sv-btn--primary" data-magnet>
-                  {c.final.cta} <ArrowRight aria-hidden />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <ServiceFinal c={c} highlights={heroChips[c.kind].slice(0, 4)} />
 
       {/* ───────── FAQ ───────── */}
       <section className="sv-faq" id="faq">
