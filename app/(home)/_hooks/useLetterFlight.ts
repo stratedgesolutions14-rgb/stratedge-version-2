@@ -2,11 +2,11 @@ import { useEffect, type RefObject } from "react";
 
 const START_MS = 350;
 /**
- * Line two drops in by itself (CSS, see hero.css) from 650ms after page
- * start. If the script is not ready a little before that, the first flight is
- * skipped rather than snatching back letters that are already showing.
+ * Line two drops in by itself (CSS, see hero.css) from 300ms after page
+ * start. If the script is not ready by then, the first flight is skipped
+ * rather than snatching back letters that are already showing.
  */
-const LATEST_FIRST_RUN_MS = 550;
+const LATEST_FIRST_RUN_MS = 300;
 const STAGGER_MS = 25;
 const FLIGHT_MS = 750;
 const DROP_MS = 550;
