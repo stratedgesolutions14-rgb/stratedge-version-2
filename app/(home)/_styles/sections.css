@@ -1349,27 +1349,28 @@ html:not(.home-reveal-ready) .proc__num::before {
   width: clamp(22rem, 42vw, 40rem);
   aspect-ratio: 1;
   border-radius: 50%;
-  filter: blur(70px);
   opacity: 0.55;
-  mix-blend-mode: screen;
+  /* Its own layer, moved by the GPU. The soft edge comes from the gradient
+     (no blur filter, which would be redrawn on every frame of the drift). */
+  will-change: transform;
 }
 
 .final__aurora span:nth-child(1) {
   top: -20%;
   left: 8%;
-  background: radial-gradient(closest-side, #ff4d6a, transparent);
+  background: radial-gradient(closest-side, #ff4d6a, rgb(255 77 106 / 0.45) 35%, rgb(255 77 106 / 0.12) 70%, transparent);
 }
 
 .final__aurora span:nth-child(2) {
   top: 10%;
   right: 4%;
-  background: radial-gradient(closest-side, #c58cff, transparent);
+  background: radial-gradient(closest-side, #c58cff, rgb(197 140 255 / 0.45) 35%, rgb(197 140 255 / 0.12) 70%, transparent);
 }
 
 .final__aurora span:nth-child(3) {
   bottom: -35%;
   left: 32%;
-  background: radial-gradient(closest-side, #f06aa0, transparent);
+  background: radial-gradient(closest-side, #f06aa0, rgb(240 106 160 / 0.45) 35%, rgb(240 106 160 / 0.12) 70%, transparent);
 }
 
 /* A fine vignette keeps the edges dark and the middle bright. */

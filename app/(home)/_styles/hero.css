@@ -277,12 +277,13 @@
     animation-delay: calc(60ms + var(--i) * 22ms);
   }
 
-  /* Line two waits, hidden, for its letters to fly in from line one
-     (useLetterFlight); without scripts it simply shows. */
-  @media (scripting: enabled) {
-    .hero__line--2 .hero__char {
-      opacity: 0;
-    }
+  /* Line two's letters drop into place on their own, without waiting for
+     any script, so the headline is whole within about a second and a half
+     even on a slow connection. When the page's script is ready in time, the
+     letters fly down from line one instead (useLetterFlight). */
+  .hero__line--2 .hero__char {
+    animation: char-drop 550ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-delay: calc(650ms + var(--i) * 30ms);
   }
 
   .hero__label > span {
@@ -340,6 +341,16 @@
   from {
     opacity: 0;
     transform: perspective(500px) translateY(0.5em) rotateX(-95deg);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes char-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-0.9em) scale(0.3) rotate(-25deg);
   }
   40% {
     opacity: 1;

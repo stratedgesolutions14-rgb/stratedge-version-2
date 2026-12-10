@@ -1,4 +1,5 @@
 import { useEffect, useRef, type RefObject } from "react";
+import { whenIdle } from "@/lib/whenIdle";
 
 /** One stroked outline per shape, on a 24-unit grid (lucide's code, lightbulb and target). */
 const SHAPES: string[][] = [
@@ -22,42 +23,79 @@ const STROKE = 1.5;
 
 type Particle = { x: number; y: number; vx: number; vy: number; tx: number; ty: number; white: boolean; seed: number };
 
+/** How finely each outline is traced (grid units between traced points). */
+const TRACE_STEP = 0.25;
+
+/** A path traced into a fine polyline: its points and the distance along it to each. */
+type Trace = { xs: number[]; ys: number[]; at: number[]; length: number };
+
+/**
+ * Traces each outline into a fine polyline: one getPointAtLength call per
+ * TRACE_STEP of length (a few hundred calls in all). That browser call is slow
+ * on curves, so it is never made once per particle.
+ */
+function trace(paths: string[]): Trace[] {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("aria-hidden", "true");
+  svg.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
+  document.body.appendChild(svg);
+  const traces = paths.map((d) => {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    el.setAttribute("d", d);
+    svg.appendChild(el);
+    const total = el.getTotalLength();
+    const steps = Math.max(8, Math.ceil(total / TRACE_STEP));
+    const xs: number[] = [];
+    const ys: number[] = [];
+    const at: number[] = [];
+    for (let s = 0; s <= steps; s++) {
+      const p = el.getPointAtLength((total * s) / steps);
+      if (s > 0) at.push(at[s - 1] + Math.hypot(p.x - xs[s - 1], p.y - ys[s - 1]));
+      else at.push(0);
+      xs.push(p.x);
+      ys.push(p.y);
+    }
+    return { xs, ys, at, length: at[at.length - 1] || 0 };
+  });
+  svg.remove();
+  return traces;
+}
+
 /**
  * COUNT points spread evenly along the shape's outlines (on the 24-unit
  * grid) and across a STROKE-wide band, measured on the real curves so
  * circles come out perfectly round.
  */
 function sample(paths: string[]): [number, number][] {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("aria-hidden", "true");
-  svg.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
-  const els = paths.map((d) => {
-    const el = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    el.setAttribute("d", d);
-    svg.appendChild(el);
-    return el;
-  });
-  document.body.appendChild(svg);
-  const lengths = els.map((el) => el.getTotalLength());
-  const total = lengths.reduce((sum, n) => sum + n, 0);
+  const traces = trace(paths);
+  const total = traces.reduce((sum, t) => sum + t.length, 0);
   const points: [number, number][] = [];
+  let k = 0;
+  let seg = 1;
+  let before = 0; // length of the outlines before trace k
   for (let i = 0; i < COUNT; i++) {
-    let at = ((i + 0.5) / COUNT) * total;
-    let k = 0;
-    while (k < els.length - 1 && at > lengths[k]) at -= lengths[k++];
-    const here = Math.min(at, lengths[k]);
-    const pt = els[k].getPointAtLength(here);
+    const target = ((i + 0.5) / COUNT) * total;
+    // The points are in order along the outlines, so the search only moves forward.
+    while (k < traces.length - 1 && target - before > traces[k].length) {
+      before += traces[k].length;
+      k += 1;
+      seg = 1;
+    }
+    const t = traces[k];
+    const here = Math.min(Math.max(target - before, 0), t.length);
+    while (seg < t.at.length - 1 && t.at[seg] < here) seg += 1;
+    const span = t.at[seg] - t.at[seg - 1] || 1;
+    const f = (here - t.at[seg - 1]) / span;
+    const x = t.xs[seg - 1] + (t.xs[seg] - t.xs[seg - 1]) * f;
+    const y = t.ys[seg - 1] + (t.ys[seg] - t.ys[seg - 1]) * f;
     // Spread across the stroke's width, straight out from the curve, so the
     // line has body but circles stay round.
-    const ahead = els[k].getPointAtLength(Math.min(here + 0.05, lengths[k]));
-    const behind = els[k].getPointAtLength(Math.max(here - 0.05, 0));
-    const tx = ahead.x - behind.x;
-    const ty = ahead.y - behind.y;
+    const tx = t.xs[seg] - t.xs[seg - 1];
+    const ty = t.ys[seg] - t.ys[seg - 1];
     const len = Math.hypot(tx, ty) || 1;
     const off = (Math.random() - 0.5) * STROKE;
-    points.push([pt.x - (ty / len) * off, pt.y + (tx / len) * off]);
+    points.push([x - (ty / len) * off, y + (tx / len) * off]);
   }
-  svg.remove();
   return points;
 }
 
@@ -83,7 +121,18 @@ export function useParticleMorph(canvasRef: RefObject<HTMLCanvasElement | null>,
     if (!canvas || !ctx) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const shapes = SHAPES.map(sample);
+    // Measuring the outlines is slow, so each shape is measured only when it
+    // is first needed, or ahead of that while the browser is idle.
+    const shapes: ([number, number][] | undefined)[] = SHAPES.map(() => undefined);
+    const shapeAt = (i: number) => (shapes[i] ??= sample(SHAPES[i]));
+    let cancelIdle = () => {};
+    const measureAhead = (i: number) => {
+      if (i >= SHAPES.length) return;
+      cancelIdle = whenIdle(() => {
+        shapeAt(i);
+        measureAhead(i + 1);
+      });
+    };
     let width = 0;
     let height = 0;
     const particles: Particle[] = Array.from({ length: COUNT }, (_, i) => ({
@@ -97,8 +146,11 @@ export function useParticleMorph(canvasRef: RefObject<HTMLCanvasElement | null>,
       seed: Math.random() * Math.PI * 2,
     }));
 
+    /** Whether the particles have been sent to a shape yet (not before the section is near). */
+    let gathering = reduceMotion;
     const setTargets = () => {
-      const points = shapes[activeRef.current];
+      if (!gathering) return;
+      const points = shapeAt(activeRef.current);
       if (!points.length) return;
       const scale = (Math.min(width, height) * 0.78) / 24;
       const ox = width / 2 - 12 * scale;
@@ -168,12 +220,19 @@ export function useParticleMorph(canvasRef: RefObject<HTMLCanvasElement | null>,
           p.x += p.vx;
           p.y += p.vy;
         }
-        const speed = Math.min(Math.hypot(p.vx, p.vy), 8);
-        ctx.fillStyle = p.white ? "#fff" : color;
-        ctx.globalAlpha = p.white ? 0.75 : 0.9;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 1.1 + speed * 0.12 + (p.white ? 0 : 0.4), 0, Math.PI * 2);
-        ctx.fill();
+      }
+      // Coloured particles first, then the white ones, so the fill colour and
+      // opacity are set twice per frame instead of once per particle.
+      for (const white of [false, true]) {
+        ctx.fillStyle = white ? "#fff" : color;
+        ctx.globalAlpha = white ? 0.75 : 0.9;
+        for (const p of particles) {
+          if (p.white !== white) continue;
+          const speed = Math.min(Math.hypot(p.vx, p.vy), 8);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 1.1 + speed * 0.12 + (white ? 0 : 0.4), 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "source-over";
@@ -209,9 +268,14 @@ export function useParticleMorph(canvasRef: RefObject<HTMLCanvasElement | null>,
     };
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
+      if (visible && !gathering) {
+        gathering = true;
+        setTargets();
+      }
       if (visible && !frame) frame = requestAnimationFrame(loop);
     });
     observer.observe(canvas);
+    measureAhead(0);
 
     const onPointer = (e: PointerEvent) => {
       const r = canvas.getBoundingClientRect();
@@ -226,6 +290,7 @@ export function useParticleMorph(canvasRef: RefObject<HTMLCanvasElement | null>,
     canvas.addEventListener("pointerleave", onLeave);
     window.addEventListener("resize", resize);
     return () => {
+      cancelIdle();
       cancelAnimationFrame(frame);
       observer.disconnect();
       canvas.removeEventListener("pointermove", onPointer);

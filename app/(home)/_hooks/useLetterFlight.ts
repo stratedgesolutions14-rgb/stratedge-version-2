@@ -1,6 +1,12 @@
 import { useEffect, type RefObject } from "react";
 
 const START_MS = 350;
+/**
+ * Line two drops in by itself (CSS, see hero.css) from 650ms after page
+ * start. If the script is not ready a little before that, the first flight is
+ * skipped rather than snatching back letters that are already showing.
+ */
+const LATEST_FIRST_RUN_MS = 550;
 const STAGGER_MS = 25;
 const FLIGHT_MS = 750;
 const DROP_MS = 550;
@@ -21,8 +27,9 @@ function layoutPosition(el: HTMLElement, root: HTMLElement) {
 /**
  * Turns line one of the headline into line two. Each letter of line two with
  * `data-from="<k>"` starts on top of the letter of line one with `data-k="<k>"`
- * and arcs down into place; the rest drop in after them. Plays
- * once the fonts are ready, and again when the pointer comes onto the headline.
+ * and arcs down into place; the rest drop in after them. Plays once the fonts
+ * are ready (only if that is early, see LATEST_FIRST_RUN_MS), and again
+ * whenever the pointer comes onto the headline.
  * Never with reduced motion.
  */
 export function useLetterFlight(titleRef: RefObject<HTMLElement | null>) {
@@ -35,6 +42,7 @@ export function useLetterFlight(titleRef: RefObject<HTMLElement | null>) {
     let cancelled = false;
 
     const play = (firstRun: boolean) => {
+      if (firstRun && performance.now() > LATEST_FIRST_RUN_MS) return;
       if (animations.some((a) => a.playState === "running")) return;
       animations.forEach((a) => a.cancel());
       animations = [];

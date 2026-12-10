@@ -1,5 +1,6 @@
 import { Heart, MessageCircle, MousePointer2, Play, Search, Send, TrendingUp } from "lucide-react";
 import type { HeroVisualKind } from "@/types/servicePage.types";
+import { PauseOffscreen } from "@/components/ui/PauseOffscreen";
 import "@/components/sections/ServiceWall.css";
 
 type Kind = HeroVisualKind;
@@ -209,7 +210,7 @@ function ServiceTile({ kind, tone }: { kind: Kind; tone: number }) {
 export function ServiceWall({ kinds }: { kinds: Kind[] }) {
   const tall = kinds.length === 1 && kinds[0] === "mobile";
   return (
-    <div className={`svw-wall ${tall ? "svw-wall--tall" : ""}`} aria-hidden="true">
+    <PauseOffscreen className={`svw-wall ${tall ? "svw-wall--tall" : ""}`}>
       <div className="svw-wall__plane">
         {[0, 1, 2].map((col) => {
           const tiles = [0, 1, 2, 3, 4, 5].map((i) => ({ kind: kinds[(i + col * 3) % kinds.length], tone: (i + col * 3) % 6 }));
@@ -224,6 +225,6 @@ export function ServiceWall({ kinds }: { kinds: Kind[] }) {
           );
         })}
       </div>
-    </div>
+    </PauseOffscreen>
   );
 }
