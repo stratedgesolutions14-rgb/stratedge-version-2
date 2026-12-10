@@ -214,7 +214,7 @@ html.lenis, html.lenis body { height: auto; }
 .sv-process { position: relative; padding-top: clamp(4.5rem, 9vw, 7rem); background: radial-gradient(ellipse 50% 40% at 80% 30%, rgba(151, 68, 166, .1), transparent 70%), var(--paper); }
 .sv-process .sv-head { margin-bottom: 0; }
 .sv-prism { --w: min(440px, 80vw); position: relative; height: calc(var(--n) * 75vh); }
-.sv-prism__sticky { position: sticky; top: 0; height: 100vh; display: grid; grid-template-columns: minmax(0, 20rem) 1fr; align-items: center; gap: 2rem; max-width: 1240px; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2rem); }
+.sv-prism__sticky { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; grid-template-columns: minmax(0, 20rem) 1fr; align-items: center; gap: 2rem; max-width: 1240px; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2rem); }
 .sv-prism__list { position: relative; display: grid; gap: 1.4rem; }
 .sv-prism__list li { position: relative; z-index: 1; display: flex; align-items: center; gap: 1rem; font-weight: 700; color: rgba(20, 20, 43, .35); transition: color .4s; }
 .sv-prism__list li.is-active, .sv-prism__list li.is-done { color: var(--ink); }

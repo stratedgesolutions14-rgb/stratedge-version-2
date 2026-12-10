@@ -162,6 +162,13 @@
   letter-spacing: -0.04em;
 }
 
+/* On a phone the longest word ("Implementation.") must fit the screen width. */
+@media (max-width: 599px) {
+  .hero__title {
+    font-size: clamp(1.85rem, 8.6vw, 2.5rem);
+  }
+}
+
 .hero__line {
   position: relative;
   display: block;
