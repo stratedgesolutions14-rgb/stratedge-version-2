@@ -1,6 +1,6 @@
 /* ============ Tilted wall of scrolling service tiles (ServiceWall) ============ */
 /* ── the wall ── */
-.svw-wall { position: absolute; inset: -10% -6%; overflow: hidden; perspective: 1400px; --fade-y: linear-gradient(transparent, #000 18%, #000 82%, transparent); --fade-x: linear-gradient(90deg, transparent, #000 12%, #000 90%, transparent); -webkit-mask-image: var(--fade-y), var(--fade-x); -webkit-mask-composite: source-in; mask-image: var(--fade-y), var(--fade-x); mask-composite: intersect; }
+.svw-wall { position: absolute; inset: -10% -6%; overflow: hidden; perspective: 1400px; }
 .svw-wall__plane { position: absolute; inset: -20% -10%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; transform: rotateX(18deg) rotateY(-14deg) rotateZ(8deg); transform-style: preserve-3d; }
 .svw-wall__track { display: flex; flex-direction: column; gap: 1rem; will-change: transform; animation: svw-up var(--dur, 30s) linear infinite; }
 .svw-wall__col.is-rev .svw-wall__track { animation-direction: reverse; }

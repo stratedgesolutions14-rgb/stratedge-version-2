@@ -255,7 +255,7 @@ html.lenis, html.lenis body { height: auto; }
 .wd-final__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem 1.2rem; margin-top: 2rem; }
 .wd-final__list li { display: flex; align-items: center; gap: .65rem; font-size: .95rem; font-weight: 600; color: rgba(255, 255, 255, .88); }
 .wd-final__stage { position: relative; height: min(70vh, 520px); scale: calc(.75 + var(--z) * .25); }
-.wd-final__scene { position: absolute; inset: -2rem; -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%); }
+.wd-final__scene { position: absolute; inset: -2rem; }
 
 /* ======= 8 · LOCATIONS (3D Tamil Nadu + city wheel) ======= */
 .wd-loc { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(4.5rem, 9vw, 7rem); background: var(--paper); }
@@ -379,7 +379,7 @@ html.lenis, html.lenis body { height: auto; }
 .wd-deck__dots i.is-on { width: 1.6rem; background: var(--grad); }
 
 /* ======= final CTA site wall ======= */
-.wd-wall { position: absolute; inset: -10% -6%; overflow: hidden; perspective: 1400px; -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
+.wd-wall { position: absolute; inset: -10% -6%; overflow: hidden; perspective: 1400px; }
 .wd-wall__plane { position: absolute; inset: -20% -10%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; transform: rotateX(18deg) rotateY(-14deg) rotateZ(8deg); transform-style: preserve-3d; }
 .wd-wall__col { overflow: visible; }
 .wd-wall__track { display: flex; flex-direction: column; gap: 1rem; animation: wd-wall-up var(--dur, 30s) linear infinite; }

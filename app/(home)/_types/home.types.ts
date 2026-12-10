@@ -20,8 +20,6 @@ export type HomeHero = {
   paragraphs: string[];
   primary: HomeLink;
   secondary: HomeLink;
-  /** Service titles the hero's ticker rolls through, in this order. */
-  services: string[];
 };
 
 export type HomeServiceIcon = "web" | "seo" | "app" | "billing" | "erp" | "social" | "ads" | "video";

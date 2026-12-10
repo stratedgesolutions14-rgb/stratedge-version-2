@@ -2,7 +2,7 @@
  * ---------- Hero: one centred column on a white screen ----------
  *
  * The labels, the headline ("Imagination" turning into "Implementation"),
- * a ticker rolling through the services, the statement, the two links and the
+ * the statement, the two links and the
  * closing line. The silk folds behind it, over a line-drawn tech skyline.
  */
 
@@ -200,43 +200,11 @@
   );
 }
 
-/* ---------- The ticker: one service name at a time, sliding up ---------- */
-
-.ticker {
-  margin-top: clamp(1rem, 2.5vh, 1.5rem);
-  color: var(--home-muted);
-  font-family: var(--home-font-display);
-  font-size: clamp(1rem, 1.4vw, 1.2rem);
-  font-weight: 600;
-}
-
-/* Every service sits in the same cell, so the line never jumps. */
-.ticker__slot {
-  display: grid;
-  justify-items: center;
-  overflow: hidden;
-}
-
-.ticker__item {
-  grid-area: 1 / 1;
-  white-space: nowrap;
-  opacity: 0;
-}
-
-.ticker__item[data-state="in"] {
-  opacity: 1;
-  animation: ticker-in 500ms var(--home-ease-out) both;
-}
-
-.ticker__item[data-state="out"] {
-  animation: ticker-out 400ms var(--home-ease-out) both;
-}
-
 /* ---------- The words under it ---------- */
 
 .hero__lead {
   max-width: 44rem;
-  margin-top: clamp(0.75rem, 2vh, 1.25rem);
+  margin-top: clamp(1.25rem, 3vh, 2rem);
   font-size: clamp(1.05rem, 1.45vw, 1.3rem);
   font-weight: 500;
   line-height: 1.6;
@@ -325,10 +293,6 @@
 
   .hero__halo {
     animation: halo-breathe 7s ease-in-out infinite;
-  }
-
-  .ticker {
-    animation: hero-fade 600ms var(--home-ease-out) 450ms both;
   }
 
   .hero__lead {
@@ -421,24 +385,6 @@
 @keyframes signal-run {
   to {
     stroke-dashoffset: 0;
-  }
-}
-
-@keyframes ticker-in {
-  from {
-    opacity: 0;
-    transform: translateY(100%);
-  }
-}
-
-@keyframes ticker-out {
-  from {
-    opacity: 1;
-    transform: none;
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-100%);
   }
 }
 

@@ -2,14 +2,13 @@ import { Fragment, type CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { HeroSkyline } from "@/app/(home)/_components/HeroSkyline";
-import { HeroTicker } from "@/app/(home)/_components/HeroTicker";
 import { HeroTitle } from "@/app/(home)/_components/HeroTitle";
 import { SilkBackdrop } from "@/app/(home)/_components/SilkBackdrop";
 import type { HomeHero as HomeHeroContent } from "@/app/(home)/_types/home.types";
 
 /**
  * The hero, one centred column made from the brief's hero copy: the labels,
- * the headline (HeroTitle), a ticker rolling through the services, the
+ * the headline (HeroTitle), the
  * statement, the two links and the closing line. The silk folds behind it, over a line-drawn skyline of
  * tech (HeroSkyline), and the rocket (RocketLayer) flies over.
  */
@@ -37,7 +36,6 @@ export function HomeHero({ content }: { content: HomeHeroContent }) {
         </p>
 
         <HeroTitle lines={content.titleLines} />
-        <HeroTicker services={content.services} />
 
         <p className="hero__lead">{statement}</p>
 

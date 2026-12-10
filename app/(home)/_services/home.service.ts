@@ -42,7 +42,6 @@ export function getHomeHero(): HomeHero {
     ],
     primary: { label: "Let's Talk Business", href: CONTACT_HREF },
     secondary: { label: "Explore Our Services", href: "#services" },
-    services: serviceCopy.map(({ title }) => title),
   };
 }
 
