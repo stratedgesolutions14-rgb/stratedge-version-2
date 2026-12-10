@@ -9,11 +9,6 @@ import { contactFormSchema } from "@/lib/contactForm.schema";
  * Needs RESEND_API_KEY, RESEND_FROM_EMAIL and CONTACT_TO_EMAIL (falls back to RESEND_FROM_EMAIL).
  */
 
-const resendApiKey = process.env.RESEND_API_KEY;
-const resendFromEmail = process.env.RESEND_FROM_EMAIL;
-const isDev = process.env.NODE_ENV === "development";
-const contactToEmail = process.env.CONTACT_TO_EMAIL ?? resendFromEmail;
-const resend = resendApiKey ? new Resend(resendApiKey) : null;
 const devFromEmail = "onboarding@resend.dev";
 const NOT_CONFIGURED = "Email service is not configured. Set RESEND_API_KEY, RESEND_FROM_EMAIL and CONTACT_TO_EMAIL.";
 const SEND_FAILED = "Failed to send your message. Please try again.";
@@ -34,7 +29,12 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const fromEmail = isDev ? devFromEmail : resendFromEmail;
+  // Read per request: on Cloudflare Workers the secrets are only set once a request arrives.
+  const resendApiKey = process.env.RESEND_API_KEY;
+  const resendFromEmail = process.env.RESEND_FROM_EMAIL;
+  const contactToEmail = process.env.CONTACT_TO_EMAIL ?? resendFromEmail;
+  const fromEmail = process.env.NODE_ENV === "development" ? devFromEmail : resendFromEmail;
+  const resend = resendApiKey ? new Resend(resendApiKey) : null;
   if (!resend || !contactToEmail || !fromEmail) {
     return NextResponse.json({ error: NOT_CONFIGURED }, { status: 500 });
   }
