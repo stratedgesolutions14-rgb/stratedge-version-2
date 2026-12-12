@@ -103,7 +103,7 @@ export function Footer() {
         </div>
       </div>
       <div className="site-footer__word" aria-hidden="true">
-        <Image src="/images/logo.svg" alt="" width={2148} height={588} sizes="100vw" loading="lazy" />
+        <Image src="/images/logo-bold-v2.svg" alt="" width={2148} height={588} sizes="100vw" loading="lazy" />
       </div>
     </footer>
   );

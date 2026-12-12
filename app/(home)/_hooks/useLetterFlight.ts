@@ -1,12 +1,12 @@
 import { useEffect, type RefObject } from "react";
 
-const START_MS = 350;
 /**
- * Line two drops in by itself (CSS, see hero.css) from 300ms after page
- * start. If the script is not ready by then, the first flight is skipped
- * rather than snatching back letters that are already showing.
+ * The headline first appears through CSS alone (hero.css), which the browser
+ * runs off the main thread, so line two shows within about a second on any
+ * device. This hook only replays the flight later, when a mouse comes onto
+ * the headline, and never before the page has settled.
  */
-const LATEST_FIRST_RUN_MS = 300;
+const REPLAY_AFTER_MS = 2500;
 const STAGGER_MS = 25;
 const FLIGHT_MS = 750;
 const DROP_MS = 550;
@@ -25,11 +25,10 @@ function layoutPosition(el: HTMLElement, root: HTMLElement) {
 }
 
 /**
- * Turns line one of the headline into line two. Each letter of line two with
+ * Replays line one turning into line two. Each letter of line two with
  * `data-from="<k>"` starts on top of the letter of line one with `data-k="<k>"`
- * and arcs down into place; the rest drop in after them. Plays once the fonts
- * are ready (only if that is early, see LATEST_FIRST_RUN_MS), and again
- * whenever the pointer comes onto the headline.
+ * and arcs down into place; the rest drop in after them. Plays when a mouse
+ * comes onto the headline (not on touch, not in the first seconds).
  * Never with reduced motion.
  */
 export function useLetterFlight(titleRef: RefObject<HTMLElement | null>) {
@@ -39,16 +38,13 @@ export function useLetterFlight(titleRef: RefObject<HTMLElement | null>) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let animations: Animation[] = [];
-    let cancelled = false;
+    const shownAt = performance.now();
 
-    const play = (firstRun: boolean) => {
-      if (firstRun && performance.now() > LATEST_FIRST_RUN_MS) return;
+    const play = () => {
       if (animations.some((a) => a.playState === "running")) return;
       animations.forEach((a) => a.cancel());
       animations = [];
 
-      // The first run is timed from page start, so a slow load does not add a further wait.
-      const start = firstRun ? Math.max(0, START_MS - performance.now()) : 0;
       const letters = Array.from(title.querySelectorAll<HTMLElement>(".hero__line--2 .hero__char"));
       let flown = 0;
       let dropped = 0;
@@ -75,7 +71,7 @@ export function useLetterFlight(titleRef: RefObject<HTMLElement | null>) {
               ],
               {
                 duration: FLIGHT_MS,
-                delay: start + flown * STAGGER_MS,
+                delay: flown * STAGGER_MS,
                 easing: "cubic-bezier(0.65, 0, 0.3, 1)",
                 fill: "both",
               },
@@ -92,7 +88,7 @@ export function useLetterFlight(titleRef: RefObject<HTMLElement | null>) {
               ],
               {
                 duration: DROP_MS,
-                delay: start + FLIGHT_MS * 0.6 + dropped * STAGGER_MS * 2,
+                delay: FLIGHT_MS * 0.6 + dropped * STAGGER_MS * 2,
                 easing: "cubic-bezier(0.34, 1.56, 0.64, 1)",
                 fill: "both",
               },
@@ -103,16 +99,13 @@ export function useLetterFlight(titleRef: RefObject<HTMLElement | null>) {
       });
     };
 
-    const onEnter = () => play(false);
-
-    document.fonts.ready.then(() => {
-      if (cancelled) return;
-      play(true);
-      title.addEventListener("pointerenter", onEnter);
-    });
+    const onEnter = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse" || performance.now() - shownAt < REPLAY_AFTER_MS) return;
+      play();
+    };
+    title.addEventListener("pointerenter", onEnter);
 
     return () => {
-      cancelled = true;
       title.removeEventListener("pointerenter", onEnter);
       animations.forEach((a) => a.cancel());
     };

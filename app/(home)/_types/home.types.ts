@@ -43,10 +43,18 @@ export type ClientLogo = {
   logoSrc: string;
 };
 
+/** One strip of client logos: the clients from one country. */
+export type ClientRegion = {
+  name: string;
+  logos: ClientLogo[];
+  /** A long list slides past in a loop; a short one sits still, each logo once. */
+  scroll: boolean;
+};
+
 export type HomeClients = {
   title: string;
   text: string;
-  logos: ClientLogo[];
+  regions: ClientRegion[];
 };
 
 export type HomeAbout = {

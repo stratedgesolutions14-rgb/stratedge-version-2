@@ -23,42 +23,42 @@ const STROKE = 1.5;
 
 type Particle = { x: number; y: number; vx: number; vy: number; tx: number; ty: number; white: boolean; seed: number };
 
-/** How finely each outline is traced (grid units between traced points). */
-const TRACE_STEP = 0.25;
+/** How finely each outline is traced (grid units between traced points). A
+ * 1-unit step on the 24-unit grid is far finer than the particles can show
+ * (on the smallest circle it strays 0.06 units from the true curve). */
+const TRACE_STEP = 1;
 
 /** A path traced into a fine polyline: its points and the distance along it to each. */
 type Trace = { xs: number[]; ys: number[]; at: number[]; length: number };
 
 /**
- * Traces each outline into a fine polyline: one getPointAtLength call per
- * TRACE_STEP of length (a few hundred calls in all). That browser call is slow
- * on curves, so it is never made once per particle.
+ * Traces one outline into a polyline: one getPointAtLength call per
+ * TRACE_STEP of length. That browser call is slow on curves, so it is never
+ * made once per particle, and each outline is traced on its own (see
+ * useParticleMorph) so no single task runs long.
  */
-function trace(paths: string[]): Trace[] {
+function trace(d: string): Trace {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("aria-hidden", "true");
   svg.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
   document.body.appendChild(svg);
-  const traces = paths.map((d) => {
-    const el = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    el.setAttribute("d", d);
-    svg.appendChild(el);
-    const total = el.getTotalLength();
-    const steps = Math.max(8, Math.ceil(total / TRACE_STEP));
-    const xs: number[] = [];
-    const ys: number[] = [];
-    const at: number[] = [];
-    for (let s = 0; s <= steps; s++) {
-      const p = el.getPointAtLength((total * s) / steps);
-      if (s > 0) at.push(at[s - 1] + Math.hypot(p.x - xs[s - 1], p.y - ys[s - 1]));
-      else at.push(0);
-      xs.push(p.x);
-      ys.push(p.y);
-    }
-    return { xs, ys, at, length: at[at.length - 1] || 0 };
-  });
+  const el = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  el.setAttribute("d", d);
+  svg.appendChild(el);
+  const total = el.getTotalLength();
+  const steps = Math.max(8, Math.ceil(total / TRACE_STEP));
+  const xs: number[] = [];
+  const ys: number[] = [];
+  const at: number[] = [];
+  for (let s = 0; s <= steps; s++) {
+    const p = el.getPointAtLength((total * s) / steps);
+    if (s > 0) at.push(at[s - 1] + Math.hypot(p.x - xs[s - 1], p.y - ys[s - 1]));
+    else at.push(0);
+    xs.push(p.x);
+    ys.push(p.y);
+  }
   svg.remove();
-  return traces;
+  return { xs, ys, at, length: at[at.length - 1] || 0 };
 }
 
 /**
@@ -66,8 +66,7 @@ function trace(paths: string[]): Trace[] {
  * grid) and across a STROKE-wide band, measured on the real curves so
  * circles come out perfectly round.
  */
-function sample(paths: string[]): [number, number][] {
-  const traces = trace(paths);
+function sample(traces: Trace[]): [number, number][] {
   const total = traces.reduce((sum, t) => sum + t.length, 0);
   const points: [number, number][] = [];
   let k = 0;
@@ -121,16 +120,20 @@ export function useParticleMorph(canvasRef: RefObject<HTMLCanvasElement | null>,
     if (!canvas || !ctx) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // Measuring the outlines is slow, so each shape is measured only when it
-    // is first needed, or ahead of that while the browser is idle.
+    // Measuring the outlines is slow, so each one is traced only when its
+    // shape is first needed, or ahead of that while the browser is idle, one
+    // outline per idle slot.
+    const traces: (Trace | undefined)[][] = SHAPES.map((paths) => paths.map(() => undefined));
+    const traceAt = (i: number, j: number) => (traces[i][j] ??= trace(SHAPES[i][j]));
     const shapes: ([number, number][] | undefined)[] = SHAPES.map(() => undefined);
-    const shapeAt = (i: number) => (shapes[i] ??= sample(SHAPES[i]));
+    const shapeAt = (i: number) => (shapes[i] ??= sample(SHAPES[i].map((_, j) => traceAt(i, j))));
     let cancelIdle = () => {};
-    const measureAhead = (i: number) => {
+    const measureAhead = (i: number, j = 0) => {
       if (i >= SHAPES.length) return;
       cancelIdle = whenIdle(() => {
-        shapeAt(i);
-        measureAhead(i + 1);
+        traceAt(i, j);
+        if (j + 1 < SHAPES[i].length) measureAhead(i, j + 1);
+        else measureAhead(i + 1);
       });
     };
     let width = 0;

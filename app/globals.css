@@ -173,6 +173,63 @@
   body {
     overflow-x: clip;
   }
+
+  /* A section out of view (OffscreenPauser) pauses all its animations, so
+     endless decorative loops nobody can see don't keep the browser busy. */
+  [data-offscreen],
+  [data-offscreen]::before,
+  [data-offscreen]::after,
+  [data-offscreen] *,
+  [data-offscreen] *::before,
+  [data-offscreen] *::after {
+    animation-play-state: paused !important;
+  }
+
+  /* Big screens: the layout is drawn for windows up to about 1700px wide, so
+     on wider ones the whole page is zoomed up in steps to fill them (each
+     step lays out at about 1670-1750 CSS px) instead of sitting small in the
+     middle. Below 1920px nothing changes.
+     Under zoom the browser also scales vw / vh lengths, so a "100vh" would
+     come out 1.4 screens tall: every vw / vh / svh length in the CSS is
+     written as calc(N vh / var(--page-zoom)) to undo that. Anything drawn in
+     real window pixels (the home page rocket canvas) cancels the zoom. */
+  :root {
+    --page-zoom: 1;
+  }
+
+  html {
+    zoom: var(--page-zoom);
+  }
+
+  @media (min-width: 1920px) {
+    :root {
+      --page-zoom: 1.12;
+    }
+  }
+
+  @media (min-width: 2160px) {
+    :root {
+      --page-zoom: 1.25;
+    }
+  }
+
+  @media (min-width: 2400px) {
+    :root {
+      --page-zoom: 1.4;
+    }
+  }
+
+  @media (min-width: 2800px) {
+    :root {
+      --page-zoom: 1.65;
+    }
+  }
+
+  @media (min-width: 3400px) {
+    :root {
+      --page-zoom: 2;
+    }
+  }
 }
 
 .sub-title {
@@ -668,16 +725,22 @@
   }
 }
 
-/* The logo as a giant, solid wordmark across the whole width, cut by the
-   bottom edge of the page. logo.svg has 8.1% empty space on each side, so the
-   image is widened (1 / 0.842) and pulled left to put the letters edge to
-   edge; the box keeps the top 53% of it, so the page edge cuts the letters
-   about in half. On the home page the rocket lands on
-   its dart. */
+/* The logo as a giant, heavy wordmark across the whole width, cut by the
+   bottom edge of the page (like a stamp running off the sheet).
+   logo-bold-v2.svg is logo.svg with every letter traced 18 units thicker and
+   spread 18 units apart, so the letters keep their gaps; the dart is left
+   exactly where it is in logo.svg, so the home page rocket still lands on it.
+   In its 2148 x 588 box the letters run from x 111 to 2084 and from y 153
+   (tops) to 472 (baseline). The image is widened (2148 / 1973) and pulled
+   left (111 / 1973) to put the letters edge to edge; the box keeps the top
+   63% (to y 370), so the page edge cuts the letters about two-thirds of the
+   way down. The image is 588 / 1973 = 0.298 box-widths tall, so the box's
+   ratio is 1 / (0.298 x 0.629). It sits right under the copyright row, the
+   dart filling the space above the letters. */
 .site-footer__word {
   width: calc(100% - 2rem);
-  aspect-ratio: 5.85;
-  margin: clamp(2rem, 5vw, 4rem) auto 0;
+  aspect-ratio: 5.33;
+  margin: clamp(0.25rem, calc(1vw / var(--page-zoom)), 0.75rem) auto 0;
   overflow: hidden;
   user-select: none;
   pointer-events: none;
@@ -685,10 +748,10 @@
 
 .site-footer__word img {
   display: block;
-  width: calc(100% / 0.842);
+  width: calc(100% * 2148 / 1973);
   max-width: none;
   height: auto;
-  margin-left: calc(-9.62%);
+  margin-left: calc(-100% * 111 / 1973);
 }
 
 @media (prefers-reduced-motion: no-preference) {

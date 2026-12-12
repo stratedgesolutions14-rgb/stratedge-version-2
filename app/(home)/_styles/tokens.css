@@ -39,7 +39,7 @@
   --home-font-body: var(--secondary-font), system-ui, sans-serif;
 
   /* Rhythm */
-  --home-section-y: clamp(5rem, 10vw, 8.5rem);
+  --home-section-y: clamp(5rem, calc(10vw / var(--page-zoom)), 8.5rem);
   --home-radius: 1.5rem;
 
   /* Motion */

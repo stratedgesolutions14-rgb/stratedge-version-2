@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { getClientLogos } from "@/services/clientLogos.service";
+import { getClientLogos, getUaeClientLogos } from "@/services/clientLogos.service";
 import { services } from "@/services/serviceItems.service";
 import { servicePages } from "@/services/servicePages.service";
 import type {
   FaqItem,
   HomeAbout,
   HomeAdvantage,
+  ClientLogo,
   HomeClients,
   HomeFaq,
   HomeFinalCta,
@@ -15,6 +16,7 @@ import type {
   HomeServiceIcon,
   HomeServices,
 } from "@/app/(home)/_types/home.types";
+import type { ClientLogoItem } from "@/types/clientLogo.types";
 
 /*
  * Home page content. Copy comes from the "New Website content StratEdge"
@@ -45,12 +47,19 @@ export function getHomeHero(): HomeHero {
   };
 }
 
+function toClientLogos(logos: ClientLogoItem[]): ClientLogo[] {
+  return logos.map((logo) => ({ name: logo.alt, logoSrc: logo.src }));
+}
+
 export async function getHomeClients(): Promise<HomeClients> {
-  const logos = await getClientLogos();
+  const [india, uae] = await Promise.all([getClientLogos(), getUaeClientLogos()]);
   return {
     title: "Trusted by Businesses Moving Forward",
     text: "Building digital experiences and technology solutions for businesses across different industries.",
-    logos: logos.map((logo) => ({ name: logo.alt, logoSrc: logo.src })),
+    regions: [
+      { name: "India", logos: toClientLogos(india), scroll: true },
+      { name: "UAE", logos: toClientLogos(uae), scroll: false },
+    ].filter((region) => region.logos.length > 0),
   };
 }
 
