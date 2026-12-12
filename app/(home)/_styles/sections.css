@@ -1,7 +1,7 @@
 /* ---------- Section heading (SectionHead) ---------- */
 
 .sh {
-  margin-bottom: clamp(2.5rem, calc(5vw / var(--page-zoom)), 3.75rem);
+  margin-bottom: clamp(2.5rem, calc(5vw / var(--page-zoom, 1)), 3.75rem);
 }
 
 .sh__label {
@@ -28,7 +28,7 @@
   width: fit-content;
   max-width: 20ch;
   font-family: var(--home-font-display);
-  font-size: clamp(2rem, calc(4.2vw / var(--page-zoom)), 3.1rem);
+  font-size: clamp(2rem, calc(4.2vw / var(--page-zoom, 1)), 3.1rem);
   font-weight: 800;
   line-height: 1.08;
   letter-spacing: -0.03em;
@@ -65,13 +65,13 @@
 
 .clients__head {
   max-width: 44rem;
-  margin: 0 auto clamp(2.25rem, calc(4vw / var(--page-zoom)), 3rem);
+  margin: 0 auto clamp(2.25rem, calc(4vw / var(--page-zoom, 1)), 3rem);
   text-align: center;
 }
 
 .clients__title {
   font-family: var(--home-font-display);
-  font-size: clamp(2rem, calc(4.2vw / var(--page-zoom)), 3.1rem);
+  font-size: clamp(2rem, calc(4.2vw / var(--page-zoom, 1)), 3.1rem);
   font-weight: 800;
   line-height: 1.12;
   letter-spacing: -0.025em;
@@ -91,7 +91,7 @@
   /* minmax(0, …): the track inside is as wide as all its cards, and an
      ordinary grid column would stretch to fit it. */
   grid-template-columns: minmax(0, 1fr);
-  gap: clamp(1.5rem, calc(3vw / var(--page-zoom)), 2.5rem);
+  gap: clamp(1.5rem, calc(3vw / var(--page-zoom, 1)), 2.5rem);
 }
 
 .clients__region-name {
@@ -138,7 +138,7 @@
 
 /* Runs past the container to the window's edges, fading out at both ends. */
 .logo-marquee__viewport {
-  margin-inline: calc(50% - calc(50vw / var(--page-zoom)));
+  margin-inline: calc(50% - calc(50vw / var(--page-zoom, 1)));
   padding-block: 1.25rem 2.5rem;
   overflow: hidden;
   mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
@@ -293,7 +293,7 @@
 
 .showcase {
   /* The panel's height: as tall as fits under the header, at most 34rem. */
-  --stage-h: min(32rem, calc(calc(100svh / var(--page-zoom)) - 6rem));
+  --stage-h: min(32rem, calc(calc(100svh / var(--page-zoom, 1)) - 6rem));
 
   display: grid;
   gap: 3rem;
@@ -315,7 +315,7 @@
 @media (min-width: 900px) {
   .showcase {
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-    gap: clamp(3rem, calc(6vw / var(--page-zoom)), 6rem);
+    gap: clamp(3rem, calc(6vw / var(--page-zoom, 1)), 6rem);
     align-items: start;
   }
 }
@@ -331,7 +331,7 @@
 .showcase__link {
   position: relative;
   display: block;
-  padding: clamp(1.25rem, calc(2.5vw / var(--page-zoom)), 1.75rem) 0 clamp(1.25rem, calc(2.5vw / var(--page-zoom)), 1.75rem) 1.5rem;
+  padding: clamp(1.25rem, calc(2.5vw / var(--page-zoom, 1)), 1.75rem) 0 clamp(1.25rem, calc(2.5vw / var(--page-zoom, 1)), 1.75rem) 1.5rem;
 }
 
 .home .showcase__link:focus-visible {
@@ -361,7 +361,7 @@
 
 .showcase__title {
   font-family: var(--home-font-display);
-  font-size: clamp(1.35rem, calc(2.3vw / var(--page-zoom)), 1.9rem);
+  font-size: clamp(1.35rem, calc(2.3vw / var(--page-zoom, 1)), 1.9rem);
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: -0.02em;
@@ -417,7 +417,7 @@
 .showcase__stage {
   position: sticky;
   /* Centred in the window below the 4rem header. */
-  top: calc(2rem + calc(50svh / var(--page-zoom)) - var(--stage-h) / 2);
+  top: calc(2rem + calc(50svh / var(--page-zoom, 1)) - var(--stage-h) / 2);
   display: none;
   height: var(--stage-h);
   overflow: hidden;
@@ -508,7 +508,7 @@
 .services__more {
   display: flex;
   justify-content: center;
-  margin-top: clamp(2.5rem, calc(5vw / var(--page-zoom)), 3.5rem);
+  margin-top: clamp(2.5rem, calc(5vw / var(--page-zoom, 1)), 3.5rem);
 }
 
 /* ---------- About: the particle morph beside the text ----------
@@ -525,7 +525,7 @@
 
 .about__grid {
   display: grid;
-  gap: clamp(2.5rem, calc(6vw / var(--page-zoom)), 5.5rem);
+  gap: clamp(2.5rem, calc(6vw / var(--page-zoom, 1)), 5.5rem);
   align-items: center;
 }
 
@@ -688,7 +688,7 @@
 .about__text--lead {
   margin-bottom: 1.4rem;
   color: var(--home-ink);
-  font-size: clamp(1.125rem, calc(1.5vw / var(--page-zoom)), 1.25rem);
+  font-size: clamp(1.125rem, calc(1.5vw / var(--page-zoom, 1)), 1.25rem);
   line-height: 1.6;
 }
 
@@ -703,7 +703,7 @@
 /* ---------- Advantage: heading on the left, every point in a card grid on the right ---------- */
 
 .adv {
-  padding-block: clamp(3.5rem, calc(7vw / var(--page-zoom)), 6rem);
+  padding-block: clamp(3.5rem, calc(7vw / var(--page-zoom, 1)), 6rem);
   background: var(--home-mist);
 }
 
@@ -716,7 +716,7 @@
   .adv__layout {
     grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
     align-items: center;
-    gap: clamp(3rem, calc(5vw / var(--page-zoom)), 5rem);
+    gap: clamp(3rem, calc(5vw / var(--page-zoom, 1)), 5rem);
   }
 
   .adv .sh {
@@ -1187,7 +1187,7 @@ html:not(.home-reveal-ready) .proc__num::before {
 /* ---------- FAQ ---------- */
 
 .faq {
-  padding-block: clamp(3.5rem, calc(7vw / var(--page-zoom)), 6rem);
+  padding-block: clamp(3.5rem, calc(7vw / var(--page-zoom, 1)), 6rem);
   background: var(--home-mist);
 }
 
@@ -1238,7 +1238,7 @@ html:not(.home-reveal-ready) .proc__num::before {
 
 .faq__counter-num {
   display: block;
-  font-size: clamp(4.5rem, calc(8vw / var(--page-zoom)), 7rem);
+  font-size: clamp(4.5rem, calc(8vw / var(--page-zoom, 1)), 7rem);
   letter-spacing: -0.05em;
   background: var(--home-brand-gradient);
   background-clip: text;
@@ -1390,7 +1390,7 @@ html:not(.home-reveal-ready) .proc__num::before {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding-block: clamp(6rem, calc(12vw / var(--page-zoom)), 9rem) clamp(4rem, calc(8vw / var(--page-zoom)), 6rem);
+  padding-block: clamp(6rem, calc(12vw / var(--page-zoom, 1)), 9rem) clamp(4rem, calc(8vw / var(--page-zoom, 1)), 6rem);
   color: #fff;
   background: #0b0611;
 }
@@ -1410,7 +1410,7 @@ html:not(.home-reveal-ready) .proc__num::before {
 
 .final__aurora span {
   position: absolute;
-  width: clamp(22rem, calc(42vw / var(--page-zoom)), 40rem);
+  width: clamp(22rem, calc(42vw / var(--page-zoom, 1)), 40rem);
   aspect-ratio: 1;
   border-radius: 50%;
   opacity: 0.55;
@@ -1486,12 +1486,12 @@ html:not(.home-reveal-ready) .proc__num::before {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  gap: clamp(1.5rem, calc(4vw / var(--page-zoom)), 3rem);
+  gap: clamp(1.5rem, calc(4vw / var(--page-zoom, 1)), 3rem);
 }
 
 .final__title {
   font-family: var(--home-font-display);
-  font-size: clamp(2.2rem, calc(4.2vw / var(--page-zoom)), 3.6rem);
+  font-size: clamp(2.2rem, calc(4.2vw / var(--page-zoom, 1)), 3.6rem);
   font-weight: 800;
   line-height: 1.02;
   letter-spacing: -0.04em;
@@ -1507,7 +1507,7 @@ html:not(.home-reveal-ready) .proc__num::before {
   max-width: 34rem;
   margin-top: 1.4rem;
   color: var(--home-night-muted);
-  font-size: clamp(1.05rem, calc(1.4vw / var(--page-zoom)), 1.2rem);
+  font-size: clamp(1.05rem, calc(1.4vw / var(--page-zoom, 1)), 1.2rem);
   line-height: 1.7;
 }
 
@@ -1558,7 +1558,7 @@ html:not(.home-reveal-ready) .proc__num::before {
 
 .final__stage {
   position: relative;
-  height: clamp(22rem, calc(60vh / var(--page-zoom)), 34rem);
+  height: clamp(22rem, calc(60vh / var(--page-zoom, 1)), 34rem);
 }
 
 @media (max-width: 899px) {
@@ -1617,19 +1617,19 @@ html:not(.home-reveal-ready) .proc__num::before {
 
 @keyframes aurora-a {
   to {
-    transform: translate(calc(28vw / var(--page-zoom)), calc(18vh / var(--page-zoom))) scale(1.25);
+    transform: translate(calc(28vw / var(--page-zoom, 1)), calc(18vh / var(--page-zoom, 1))) scale(1.25);
   }
 }
 
 @keyframes aurora-b {
   to {
-    transform: translate(calc(-30vw / var(--page-zoom)), calc(10vh / var(--page-zoom))) scale(0.85);
+    transform: translate(calc(-30vw / var(--page-zoom, 1)), calc(10vh / var(--page-zoom, 1))) scale(0.85);
   }
 }
 
 @keyframes aurora-c {
   to {
-    transform: translate(calc(-14vw / var(--page-zoom)), calc(-26vh / var(--page-zoom))) scale(1.2);
+    transform: translate(calc(-14vw / var(--page-zoom, 1)), calc(-26vh / var(--page-zoom, 1))) scale(1.2);
   }
 }
 

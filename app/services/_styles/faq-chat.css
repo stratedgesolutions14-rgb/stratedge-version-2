@@ -1,6 +1,6 @@
 /* ======= FAQ: live "ask us" conversation ======= */
-.sv-faq .sv-head { margin-bottom: clamp(2rem, calc(4vw / var(--page-zoom)), 3rem); }
-.fq { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.25fr); gap: 1.4rem; min-height: clamp(560px, calc(48vw / var(--page-zoom)), 620px); }
+.sv-faq .sv-head { margin-bottom: clamp(2rem, calc(4vw / var(--page-zoom, 1)), 3rem); }
+.fq { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.25fr); gap: 1.4rem; min-height: clamp(560px, calc(48vw / var(--page-zoom, 1)), 620px); }
 
 /* question list */
 .fq__list { display: flex; flex-direction: column; gap: .9rem; min-height: 0; }

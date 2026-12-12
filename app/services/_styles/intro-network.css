@@ -61,7 +61,7 @@
   top: 50%;
   display: grid;
   place-items: center;
-  width: clamp(7.5rem, calc(13vw / var(--page-zoom)), 9.5rem);
+  width: clamp(7.5rem, calc(13vw / var(--page-zoom, 1)), 9.5rem);
   aspect-ratio: 1;
   translate: -50% -50%;
   border-radius: 50%;
@@ -85,7 +85,7 @@
 .sv-net__hub-name {
   padding: 0.5rem;
   color: #fff;
-  font-size: clamp(0.85rem, calc(1.2vw / var(--page-zoom)), 1rem);
+  font-size: clamp(0.85rem, calc(1.2vw / var(--page-zoom, 1)), 1rem);
   font-weight: 800;
   line-height: 1.2;
   text-align: center;
