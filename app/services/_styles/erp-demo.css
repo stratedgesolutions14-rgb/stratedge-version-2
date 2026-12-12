@@ -11,7 +11,7 @@
 .erp-win__url { display: inline-flex; align-items: center; gap: .45rem; margin-inline: auto; padding: .35rem 1.2rem; border-radius: 999px; background: rgba(255, 255, 255, .06); color: rgba(255, 255, 255, .6); font-size: .78rem; font-weight: 600; }
 .erp-win__url svg { width: .85rem; height: .85rem; }
 
-.erp-app { display: grid; grid-template-columns: 210px minmax(0, 1fr) 290px; height: clamp(560px, 46vw, 620px); color: #fff; }
+.erp-app { display: grid; grid-template-columns: 210px minmax(0, 1fr) 290px; height: clamp(560px, calc(46vw / var(--page-zoom)), 620px); color: #fff; }
 /* sidebar */
 .erp-side { display: flex; flex-direction: column; gap: .2rem; padding: 1rem .7rem; overflow-y: auto; background: #100e2a; border-right: 1px solid rgba(255, 255, 255, .06); scrollbar-width: none; }
 .erp-side::-webkit-scrollbar { display: none; }
@@ -111,10 +111,10 @@
   .erp-app { grid-template-columns: 56px minmax(0, 1fr); height: auto; }
   .erp-main { max-height: 640px; }
   .erp-chat { display: none; }
-  .erp-row { grid-template-columns: 1fr; }
+  .erp-row { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 520px) {
-  .erp-app { grid-template-columns: 1fr; }
+  .erp-app { grid-template-columns: minmax(0, 1fr); }
   .erp-side { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, .06); padding: .6rem; }
   .erp-side__item { flex: none; }
   .erp-side__item.is-on::before { display: none; }

@@ -9,7 +9,7 @@
   --svh-pink: #e84f78;
   --svh-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   /* Panels are sized from the screen height, so the ring and its caption fit on short screens too. */
-  --panel-h: clamp(11rem, 32vh, 16rem);
+  --panel-h: clamp(11rem, calc(32vh / var(--page-zoom)), 16rem);
   --panel-w: calc(var(--panel-h) * 0.81);
   /* Ring radius: wide enough that neighbouring panels leave a gap. */
   --radius: calc(var(--panel-w) * 1.7);
@@ -48,7 +48,7 @@
   align-items: center;
   width: min(100% - 2rem, 1180px);
   margin-inline: auto;
-  padding-block: clamp(2rem, 4vw, 3rem) clamp(2rem, 4vw, 3rem);
+  padding-block: clamp(2rem, calc(4vw / var(--page-zoom)), 3rem) clamp(2rem, calc(4vw / var(--page-zoom)), 3rem);
 }
 
 /* ---------- Heading ---------- */
@@ -89,7 +89,7 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  font-size: min(clamp(3rem, 1.5rem + 5vw, 6rem), 13vh);
+  font-size: min(clamp(3rem, 1.5rem + calc(5vw / var(--page-zoom)), 6rem), calc(13vh / var(--page-zoom)));
   font-weight: 800;
   line-height: 0.95;
   letter-spacing: -0.045em;
@@ -111,7 +111,7 @@
   position: relative;
   width: 100%;
   height: calc(var(--panel-h) + 4rem);
-  margin-top: clamp(1rem, 3vh, 2rem);
+  margin-top: clamp(1rem, calc(3vh / var(--page-zoom)), 2rem);
   perspective: 1500px;
   perspective-origin: 50% 25%;
   cursor: grab;
@@ -288,7 +288,7 @@
   display: grid;
   grid-template-columns: auto minmax(0, 40rem) auto;
   align-items: center;
-  gap: clamp(1rem, 4vw, 3rem);
+  gap: clamp(1rem, calc(4vw / var(--page-zoom)), 3rem);
   margin-top: 0;
 }
 
@@ -298,7 +298,7 @@
 }
 
 .svh__cap-name {
-  font-size: clamp(1.5rem, 1rem + 1.6vw, 2.2rem);
+  font-size: clamp(1.5rem, 1rem + calc(1.6vw / var(--page-zoom)), 2.2rem);
   font-weight: 800;
   letter-spacing: -0.03em;
 }
@@ -384,7 +384,14 @@
 
 @media (max-width: 900px) {
   .svh {
-    --panel-h: clamp(10rem, 30vh, 13rem);
+    --panel-h: clamp(10rem, calc(30vh / var(--page-zoom)), 13rem);
+  }
+
+  /* The side cards of the ring would be cut by the screen's edges: they
+     fade out towards the edges instead. */
+  .svh__stage {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
   }
 
   .svh__icon {

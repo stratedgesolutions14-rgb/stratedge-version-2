@@ -202,6 +202,44 @@ function startRocket(canvas: HTMLCanvasElement, ogl: Ogl, service: RocketService
   const footer = cached(".site-footer");
   const header = cached("header");
   const sections = Array.from(document.querySelectorAll<HTMLElement>(".home > section"));
+
+  // The page's layout, measured in page coordinates once and again only when
+  // something changes size (a resize, an image or font loading, an FAQ
+  // opening). Each frame then only needs the scroll position, so it never
+  // makes the browser lay the page out, which costs a lot on a phone while
+  // other animations run.
+  type Box = { top: number; left: number; width: number; height: number };
+  type Layout = { max: number; sections: Box[]; footerTop: number; footerLogo: Box | null };
+  let layout: Layout | null = null;
+  const boxOf = (el: HTMLElement, scrollY: number): Box => {
+    const r = el.getBoundingClientRect();
+    return { top: r.top + scrollY, left: r.left, width: r.width, height: r.height };
+  };
+  const measure = (): Layout => {
+    const scrollY = window.scrollY;
+    const logo = footerLogo();
+    const logoBox = logo ? boxOf(logo, scrollY) : null;
+    const foot = footer();
+    return (layout = {
+      max: Math.max(1, document.documentElement.scrollHeight - window.innerHeight),
+      sections: sections.map((section) => boxOf(section, scrollY)),
+      footerTop: foot ? foot.getBoundingClientRect().top + scrollY : Infinity,
+      footerLogo: logoBox && logoBox.width > 0 ? logoBox : null,
+    });
+  };
+  const sizeWatch = new ResizeObserver(() => {
+    layout = null;
+  });
+  sizeWatch.observe(document.documentElement);
+  sections.forEach((section) => sizeWatch.observe(section));
+  const watchedFooter = footer();
+  if (watchedFooter) sizeWatch.observe(watchedFooter);
+  /** The dart of a logo measured in page coordinates, on screen now. */
+  const markAt = (b: Box, scrollY: number): Mark => ({
+    x: b.left + b.width * LOGO_MARK.x,
+    y: b.top - scrollY + b.height * LOGO_MARK.y,
+    size: b.width * LOGO_MARK.width,
+  });
   /** Which way it should face: 1 right, -1 left. */
   let heading = 1;
   /** Crossing a seam between sections (it then faces the way it flies). */
@@ -225,7 +263,8 @@ function startRocket(canvas: HTMLCanvasElement, ogl: Ogl, service: RocketService
   const findGoal = (t: number) => {
     const vh = window.innerHeight;
     const scrollY = window.scrollY;
-    const max = Math.max(1, document.documentElement.scrollHeight - vh);
+    const page = layout ?? measure();
+    const max = page.max;
     const vw = window.innerWidth;
 
     // Free flight: it stitches the page together without ever covering the
@@ -261,7 +300,8 @@ function startRocket(canvas: HTMLCanvasElement, ogl: Ogl, service: RocketService
     let ride = vh;
     let seam = mid;
     for (let i = 0; i < sections.length; i++) {
-      const r = sections[i].getBoundingClientRect();
+      const box = page.sections[i];
+      const r = { top: box.top - scrollY, bottom: box.top - scrollY + box.height, height: box.height };
       if (r.bottom <= mid) continue;
       index = i;
       ride = Math.max(1, r.height - swoopPx);
@@ -298,11 +338,12 @@ function startRocket(canvas: HTMLCanvasElement, ogl: Ogl, service: RocketService
     }
 
     // Take-off: from the header logo's dart over the first part of the scroll.
-    let flown = 1;
+    // The header logo is read only while taking off; past that it plays no part.
+    let flown = smooth(clamp01(scrollY / (vh * TAKE_OFF_BY)));
     takingOff = false;
-    const start = markOf(headerLogo());
+    const start = flown < 1 ? markOf(headerLogo()) : null;
+    if (!start) flown = 1;
     if (start) {
-      flown = smooth(clamp01(scrollY / (vh * TAKE_OFF_BY)));
       // It jumps off the logo like someone leaping off a cliff: a small hop
       // up and to the right over "Edge", then a fall that gathers pace just
       // past the last "e", down below the header (a parabola). It moves
@@ -344,9 +385,9 @@ function startRocket(canvas: HTMLCanvasElement, ogl: Ogl, service: RocketService
     // the logo's dart. On a phone the footer is several screens tall, so the
     // rocket keeps flying the whole way down instead of snapping on at the end.
     let landed = 0;
-    const end = markOf(footerLogo());
+    const end = page.footerLogo ? markAt(page.footerLogo, scrollY) : null;
     if (end) {
-      const footerTop = (footer()?.getBoundingClientRect().top ?? Infinity) + scrollY;
+      const footerTop = page.footerTop;
       const from = Math.min(end.y + scrollY - vh * 1.6, footerTop - vh * 0.5);
       const p = max <= from ? (scrollY >= max - 1 ? 1 : 0) : clamp01((scrollY - from) / (max - from));
       // A gentle ease (not the steep smootherstep) so the approach reads as one steady glide.
@@ -563,12 +604,14 @@ function startRocket(canvas: HTMLCanvasElement, ogl: Ogl, service: RocketService
   frame = requestAnimationFrame(loop);
   const onResize = () => {
     resize();
+    layout = null;
     drawn = "resized";
   };
   window.addEventListener("resize", onResize);
 
   return () => {
     cancelAnimationFrame(frame);
+    sizeWatch.disconnect();
     window.removeEventListener("resize", onResize);
     delete document.documentElement.dataset.rocket;
   };

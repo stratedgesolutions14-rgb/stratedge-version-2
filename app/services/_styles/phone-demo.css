@@ -1,6 +1,6 @@
 /* ======= MOBILE: interactive clickable phone (hero) ======= */
 .sv-phone-stage { --rx: 6deg; --ry: -14deg; position: absolute; inset: 0; display: grid; place-items: center; perspective: 1400px; }
-.sv-phone { --pw: min(290px, 66vw); position: relative; width: var(--pw); aspect-ratio: 9 / 19; padding: 11px; border-radius: calc(var(--pw) * .16); background: linear-gradient(145deg, #3a3560, #14122a 40%, #0a0918); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .18), inset 0 0 0 4px #05040c, 0 50px 90px -30px rgba(0, 0, 0, .8), 0 0 80px -20px rgba(251, 49, 92, .45); transform: rotateX(var(--rx)) rotateY(var(--ry)); transform-style: preserve-3d; transition: transform .6s var(--ease); animation: sv-phone-float 6s ease-in-out infinite; }
+.sv-phone { --pw: min(290px, calc(66vw / var(--page-zoom))); position: relative; width: var(--pw); aspect-ratio: 9 / 19; padding: 11px; border-radius: calc(var(--pw) * .16); background: linear-gradient(145deg, #3a3560, #14122a 40%, #0a0918); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .18), inset 0 0 0 4px #05040c, 0 50px 90px -30px rgba(0, 0, 0, .8), 0 0 80px -20px rgba(251, 49, 92, .45); transform: rotateX(var(--rx)) rotateY(var(--ry)); transform-style: preserve-3d; transition: transform .6s var(--ease); animation: sv-phone-float 6s ease-in-out infinite; }
 .sv-phone__btn { position: absolute; width: 4px; border-radius: 2px; background: #2a2650; }
 .sv-phone__btn--a { left: -3px; top: 18%; height: 7%; }
 .sv-phone__btn--b { left: -3px; top: 28%; height: 11%; }
@@ -98,17 +98,17 @@
 .sv-live__chips button.is-on svg { color: #fff; }
 .sv-live__timer { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: rgba(255, 255, 255, .7); }
 .sv-live__chips button.is-on .sv-live__timer { animation: sv-prog 8.2s linear both; }
-.sv-live__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(1.5rem, 4vw, 4rem); width: 100%; max-width: 1000px; margin-inline: auto; }
-.sv-live__info { padding: clamp(1.4rem, 3vw, 2.2rem); border-radius: 1.6rem; background: #fff; border: 1px solid rgba(151, 68, 166, .12); box-shadow: 0 30px 60px -36px rgba(70, 20, 90, .5); animation: sv-card-flip .8s var(--spring) both; }
+.sv-live__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(1.5rem, calc(4vw / var(--page-zoom)), 4rem); width: 100%; max-width: 1000px; margin-inline: auto; }
+.sv-live__info { padding: clamp(1.4rem, calc(3vw / var(--page-zoom)), 2.2rem); border-radius: 1.6rem; background: #fff; border: 1px solid rgba(151, 68, 166, .12); box-shadow: 0 30px 60px -36px rgba(70, 20, 90, .5); animation: sv-card-flip .8s var(--spring) both; }
 .sv-live__icon { display: grid; place-items: center; width: 3.2rem; height: 3.2rem; border-radius: 1rem; background: color-mix(in srgb, var(--c) 14%, #fff); color: var(--c); }
 .sv-live__icon svg { width: 1.6rem; height: 1.6rem; }
-.sv-live__info h3 { margin-top: 1rem; font-size: clamp(1.4rem, 2.4vw, 1.9rem); font-weight: 800; letter-spacing: -.02em; }
+.sv-live__info h3 { margin-top: 1rem; font-size: clamp(1.4rem, calc(2.4vw / var(--page-zoom)), 1.9rem); font-weight: 800; letter-spacing: -.02em; }
 .sv-live__info p { margin-top: .6rem; color: var(--muted); line-height: 1.7; }
 .sv-live__info ul { display: grid; gap: .7rem; margin-top: 1.2rem; }
 .sv-live__info li { display: flex; align-items: center; gap: .7rem; font-weight: 700; animation: sv-slide-up .5s calc(.3s + var(--k) * .12s) var(--ease) both; }
 .sv-live__info .sv-tick { background: var(--c); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 18%, transparent); }
-.sv-live .sv-phone-stage { --rx: 4deg; --ry: -8deg; position: relative; inset: auto; height: clamp(560px, 62vw, 680px); }
-.sv-live .sv-phone { --pw: min(310px, 80vw); }
+.sv-live .sv-phone-stage { --rx: 4deg; --ry: -8deg; position: relative; inset: auto; height: clamp(560px, calc(62vw / var(--page-zoom)), 680px); }
+.sv-live .sv-phone { --pw: min(310px, calc(80vw / var(--page-zoom))); }
 
 /* app screen (light) */
 .sv-phone__screen--app { background: #f4f3fa; }
@@ -170,7 +170,7 @@
 @keyframes sv-sheet-up { from { translate: 0 100%; } to { translate: 0 0; } }
 
 @media (max-width: 1023px) {
-  .sv-live__grid { grid-template-columns: 1fr; }
+  .sv-live__grid { grid-template-columns: minmax(0, 1fr); }
   .sv-live__info { order: 2; }
 }
 

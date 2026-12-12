@@ -12,7 +12,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: 100svh;
+  min-height: calc(100svh / var(--page-zoom));
   overflow: hidden;
   /* Room for the header, which floats over the hero on the home page. */
   padding-top: 5rem;
@@ -49,7 +49,7 @@
   position: absolute;
   left: 50%;
   top: 42%;
-  width: min(70rem, 110vw);
+  width: min(70rem, calc(110vw / var(--page-zoom)));
   aspect-ratio: 2.2;
   translate: -50% -50%;
   border-radius: 50%;
@@ -64,7 +64,7 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding-block: clamp(1rem, 3vh, 2rem) clamp(2.5rem, 6vh, 4rem);
+  padding-block: clamp(1rem, calc(3vh / var(--page-zoom)), 2rem) clamp(2.5rem, calc(6vh / var(--page-zoom)), 4rem);
 }
 
 /* The labels, linked by short lines a signal dot runs along: one idea
@@ -75,7 +75,7 @@
   justify-content: center;
   align-items: center;
   gap: 0.9rem;
-  margin-bottom: clamp(1rem, 2.5vh, 1.5rem);
+  margin-bottom: clamp(1rem, calc(2.5vh / var(--page-zoom)), 1.5rem);
   color: var(--home-accent);
   font-family: var(--home-font-display);
   font-size: 0.9rem;
@@ -119,7 +119,7 @@
   left: 0;
   bottom: 0;
   width: 100%;
-  height: clamp(170px, 32vh, 340px);
+  height: clamp(170px, calc(32vh / var(--page-zoom)), 340px);
   fill: none;
   stroke: rgb(139 63 149 / 0.16);
   stroke-width: 1.2;
@@ -156,7 +156,7 @@
 
 .hero__title {
   font-family: var(--home-font-display);
-  font-size: clamp(2.5rem, 6.2vw, 5.75rem);
+  font-size: clamp(2.5rem, calc(6.2vw / var(--page-zoom)), 5.75rem);
   font-weight: 800;
   line-height: 1.02;
   letter-spacing: -0.04em;
@@ -165,7 +165,7 @@
 /* On a phone the longest word ("Implementation.") must fit the screen width. */
 @media (max-width: 599px) {
   .hero__title {
-    font-size: clamp(1.85rem, 8.6vw, 2.5rem);
+    font-size: clamp(1.85rem, calc(8.6vw / var(--page-zoom)), 2.5rem);
   }
 }
 
@@ -204,8 +204,8 @@
 
 .hero__lead {
   max-width: 44rem;
-  margin-top: clamp(1.25rem, 3vh, 2rem);
-  font-size: clamp(1.05rem, 1.45vw, 1.3rem);
+  margin-top: clamp(1.25rem, calc(3vh / var(--page-zoom)), 2rem);
+  font-size: clamp(1.05rem, calc(1.45vw / var(--page-zoom)), 1.3rem);
   font-weight: 500;
   line-height: 1.6;
   text-wrap: pretty;
@@ -216,7 +216,7 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.85rem;
-  margin-top: clamp(1.5rem, 3.5vh, 2.25rem);
+  margin-top: clamp(1.5rem, calc(3.5vh / var(--page-zoom)), 2.25rem);
 }
 
 .hero .home-btn--ghost {
@@ -226,7 +226,7 @@
 
 .hero__text {
   max-width: 38rem;
-  margin-top: clamp(1rem, 2.5vh, 1.5rem);
+  margin-top: clamp(1rem, calc(2.5vh / var(--page-zoom)), 1.5rem);
   color: var(--home-muted);
   font-size: 0.95rem;
   line-height: 1.7;
@@ -253,12 +253,12 @@
   }
 
   /* Line two's letters drop into place on their own, without waiting for
-     any script, so the headline is whole within about a second even on a
-     slow laptop or connection. When the page's script is ready in time, the
-     letters fly down from line one instead (useLetterFlight). */
+     any script. Transform and opacity run off the main thread, so the
+     headline is whole within about 0.8s on any device, however busy the
+     page is. (useLetterFlight only replays it later on mouse hover.) */
   .hero__line--2 .hero__char {
-    animation: char-drop 450ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-    animation-delay: calc(300ms + var(--i) * 18ms);
+    animation: char-drop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-delay: calc(200ms + var(--i) * 14ms);
   }
 
   .hero__label > span {

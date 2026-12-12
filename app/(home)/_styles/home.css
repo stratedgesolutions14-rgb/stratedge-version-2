@@ -25,6 +25,9 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
+  /* The rocket is drawn in real window pixels, so it opts out of the big-
+     screen page zoom (see --page-zoom in globals.css). */
+  zoom: calc(1 / var(--page-zoom));
 }
 
 /* While the rocket flies (useRocketScene sets data-rocket), the dart printed

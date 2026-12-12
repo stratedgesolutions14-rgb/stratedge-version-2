@@ -60,10 +60,17 @@ export function FaqChat({ items, cta, name }: { items: Faq[]; cta: string; name:
     return () => clearInterval(id);
   }, [thinking, typed, lastAnswer.length]);
 
-  // keep the newest message in view (inside the chat only — never scrolls the page)
+  // keep the newest message in view (inside the chat only — never scrolls the page).
+  // The log does not take wheel or touch scrolling, so the page never gets stuck on it;
+  // when an answer is taller than the log, its question stays at the top.
   useEffect(() => {
     const el = log.current;
-    if (el) el.scrollTo({ top: el.scrollHeight, behavior: reduce ? "auto" : "smooth" });
+    if (!el) return;
+    const qs = el.querySelectorAll<HTMLElement>(".fq__msg--q");
+    const lastQ = qs[qs.length - 1];
+    const bottom = el.scrollHeight - el.clientHeight;
+    const top = lastQ ? Math.min(bottom, lastQ.offsetTop - 16) : bottom;
+    el.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
   }, [thread, typed, thinking, reduce]);
 
   const ask = (i: number) => {
@@ -96,7 +103,7 @@ export function FaqChat({ items, cta, name }: { items: Faq[]; cta: string; name:
             </button>
           ) : null}
         </label>
-        <ul className="fq__qs" data-lenis-prevent>
+        <ul className="fq__qs">
           {filtered.map(({ f, i }, k) => (
             <li key={f.q} style={{ "--k": k } as React.CSSProperties}>
               <button type="button" className={`${last.i === i ? "is-on" : ""} ${asked.has(i) ? "is-asked" : ""}`} onClick={() => ask(i)}>
@@ -125,7 +132,7 @@ export function FaqChat({ items, cta, name }: { items: Faq[]; cta: string; name:
             </span>
           </div>
         </div>
-        <div className="fq__log" ref={log} data-lenis-prevent aria-live="polite">
+        <div className="fq__log" ref={log} aria-live="polite">
           {thread.map((t, n) => {
             const isLast = n === thread.length - 1;
             const a = items[t.i].a;
