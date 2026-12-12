@@ -173,62 +173,64 @@
   body {
     overflow-x: clip;
   }
+}
 
-  /* A section out of view (OffscreenPauser) pauses all its animations, so
-     endless decorative loops nobody can see don't keep the browser busy. */
-  [data-offscreen],
-  [data-offscreen]::before,
-  [data-offscreen]::after,
-  [data-offscreen] *,
-  [data-offscreen] *::before,
-  [data-offscreen] *::after {
-    animation-play-state: paused !important;
-  }
+/* Kept outside @layer base: the Linux build (Cloudflare) once dropped these
+   rules from inside the layer. Every use of --page-zoom also falls back to 1. */
+/* A section out of view (OffscreenPauser) pauses all its animations, so
+   endless decorative loops nobody can see don't keep the browser busy. */
+[data-offscreen],
+[data-offscreen]::before,
+[data-offscreen]::after,
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
+  animation-play-state: paused !important;
+}
 
-  /* Big screens: the layout is drawn for windows up to about 1700px wide, so
-     on wider ones the whole page is zoomed up in steps to fill them (each
-     step lays out at about 1670-1750 CSS px) instead of sitting small in the
-     middle. Below 1920px nothing changes.
-     Under zoom the browser also scales vw / vh lengths, so a "100vh" would
-     come out 1.4 screens tall: every vw / vh / svh length in the CSS is
-     written as calc(N vh / var(--page-zoom)) to undo that. Anything drawn in
-     real window pixels (the home page rocket canvas) cancels the zoom. */
+/* Big screens: the layout is drawn for windows up to about 1700px wide, so
+   on wider ones the whole page is zoomed up in steps to fill them (each
+   step lays out at about 1670-1750 CSS px) instead of sitting small in the
+   middle. Below 1920px nothing changes.
+   Under zoom the browser also scales vw / vh lengths, so a "100vh" would
+   come out 1.4 screens tall: every vw / vh / svh length in the CSS is
+   written as calc(N vh / var(--page-zoom, 1)) to undo that. Anything drawn in
+   real window pixels (the home page rocket canvas) cancels the zoom. */
+:root {
+  --page-zoom: 1;
+}
+
+html {
+  zoom: var(--page-zoom, 1);
+}
+
+@media (min-width: 1920px) {
   :root {
-    --page-zoom: 1;
+    --page-zoom: 1.12;
   }
+}
 
-  html {
-    zoom: var(--page-zoom);
+@media (min-width: 2160px) {
+  :root {
+    --page-zoom: 1.25;
   }
+}
 
-  @media (min-width: 1920px) {
-    :root {
-      --page-zoom: 1.12;
-    }
+@media (min-width: 2400px) {
+  :root {
+    --page-zoom: 1.4;
   }
+}
 
-  @media (min-width: 2160px) {
-    :root {
-      --page-zoom: 1.25;
-    }
+@media (min-width: 2800px) {
+  :root {
+    --page-zoom: 1.65;
   }
+}
 
-  @media (min-width: 2400px) {
-    :root {
-      --page-zoom: 1.4;
-    }
-  }
-
-  @media (min-width: 2800px) {
-    :root {
-      --page-zoom: 1.65;
-    }
-  }
-
-  @media (min-width: 3400px) {
-    :root {
-      --page-zoom: 2;
-    }
+@media (min-width: 3400px) {
+  :root {
+    --page-zoom: 2;
   }
 }
 
@@ -740,7 +742,7 @@
 .site-footer__word {
   width: calc(100% - 2rem);
   aspect-ratio: 5.33;
-  margin: clamp(0.25rem, calc(1vw / var(--page-zoom)), 0.75rem) auto 0;
+  margin: clamp(0.25rem, calc(1vw / var(--page-zoom, 1)), 0.75rem) auto 0;
   overflow: hidden;
   user-select: none;
   pointer-events: none;

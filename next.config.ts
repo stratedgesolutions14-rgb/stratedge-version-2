@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
+    // Always build from scratch: Cloudflare keeps .next/cache between builds, and a
+    // reused Turbopack cache once shipped a stylesheet missing rules from globals.css.
+    turbopackFileSystemCacheForBuild: false,
   },
   // Hide the Next.js dev-tools button in `pnpm dev` (it never shows on the built site).
   devIndicators: false,

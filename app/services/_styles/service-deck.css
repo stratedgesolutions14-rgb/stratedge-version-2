@@ -12,9 +12,9 @@
 .sv-intro--dark { background: radial-gradient(ellipse 60% 50% at 20% 40%, #241252, var(--navy) 70%); color: #fff; }
 .sv-intro--dark .sv-h2 { color: #fff; }
 .sv-intro--dark .sv-sw { color: color-mix(in srgb, #fff calc(18% + var(--s, 1) * 82%), transparent); }
-.sv-intro__side { position: sticky; top: calc(14vh / var(--page-zoom)); }
+.sv-intro__side { position: sticky; top: calc(14vh / var(--page-zoom, 1)); }
 .sv-intro__side .sv-head { position: static; margin-bottom: 0; }
-.sv-intro__stage { position: relative; height: clamp(320px, calc(34vw / var(--page-zoom)), 460px); margin-top: 1rem; }
+.sv-intro__stage { position: relative; height: clamp(320px, calc(34vw / var(--page-zoom, 1)), 460px); margin-top: 1rem; }
 
 /* ======= MINI SCREENS ======= */
 /* audit */

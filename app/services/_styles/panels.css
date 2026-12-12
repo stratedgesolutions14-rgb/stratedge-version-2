@@ -1,5 +1,5 @@
 /* ======= BENEFITS: expanding panel wall ======= */
-.sv-panels { --mx: 50%; --my: 50%; position: relative; display: flex; gap: .7rem; height: clamp(420px, calc(46vw / var(--page-zoom)), 500px); }
+.sv-panels { --mx: 50%; --my: 50%; position: relative; display: flex; gap: .7rem; height: clamp(420px, calc(46vw / var(--page-zoom, 1)), 500px); }
 .sv-panels::before { content: ""; position: absolute; inset: -2rem; z-index: -1; border-radius: 3rem; background: radial-gradient(500px circle at var(--mx) var(--my), rgba(251, 49, 92, .14), transparent 60%); pointer-events: none; }
 .sv-panel { position: relative; flex: 1; min-width: 0; overflow: hidden; border-radius: 1.6rem; background: linear-gradient(170deg, #1d1450, #0d0a2a); border: 1px solid rgba(255, 255, 255, .08); box-shadow: 0 30px 60px -36px rgba(40, 10, 60, .8); color: #fff; text-align: left; cursor: pointer; isolation: isolate; transition: flex .8s var(--ease), box-shadow .6s, border-color .6s, translate .4s var(--spring); }
 .sv-panel:hover { translate: 0 -4px; }
@@ -16,10 +16,10 @@
 .sv-panel__vt { writing-mode: vertical-rl; rotate: 180deg; max-height: 70%; overflow: hidden; font-weight: 800; font-size: .95rem; letter-spacing: .02em; white-space: nowrap; text-overflow: ellipsis; color: rgba(255, 255, 255, .85); }
 
 /* open content */
-.sv-panel__open { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: .9rem; min-width: 20rem; padding: clamp(1.4rem, calc(3vw / var(--page-zoom)), 2.4rem); opacity: 0; pointer-events: none; }
+.sv-panel__open { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: .9rem; min-width: 20rem; padding: clamp(1.4rem, calc(3vw / var(--page-zoom, 1)), 2.4rem); opacity: 0; pointer-events: none; }
 .sv-panel.is-on .sv-panel__open { opacity: 1; pointer-events: auto; transition: opacity .5s .35s; }
 .sv-panel__open .sv-i3d { margin-bottom: auto; }
-.sv-panel__title { max-width: 26rem; font-size: clamp(1.5rem, calc(2.6vw / var(--page-zoom)), 2.2rem); font-weight: 800; line-height: 1.1; letter-spacing: -.03em; translate: 0 20px; opacity: 0; }
+.sv-panel__title { max-width: 26rem; font-size: clamp(1.5rem, calc(2.6vw / var(--page-zoom, 1)), 2.2rem); font-weight: 800; line-height: 1.1; letter-spacing: -.03em; translate: 0 20px; opacity: 0; }
 .sv-panel__body { max-width: 28rem; font-size: 1.02rem; line-height: 1.7; color: rgba(255, 255, 255, .78); translate: 0 20px; opacity: 0; }
 .sv-panel.is-on .sv-panel__title { animation: sv-panel-in .7s .45s var(--ease) forwards; }
 .sv-panel.is-on .sv-panel__body { animation: sv-panel-in .7s .58s var(--ease) forwards; }

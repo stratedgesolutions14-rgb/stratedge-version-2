@@ -36,7 +36,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding-bottom: clamp(9rem, calc(14vw / var(--page-zoom)), 12rem);
+  padding-bottom: clamp(9rem, calc(14vw / var(--page-zoom, 1)), 12rem);
   background-color: var(--ct-night);
   background-image:
     linear-gradient(rgb(255 255 255 / 0.045) 1px, transparent 1px),
@@ -51,7 +51,7 @@
   /* Both columns run the same height and end together, so the office links
      under the phone sit on the same line as the email link. */
   align-items: stretch;
-  gap: 2rem clamp(2rem, calc(5vw / var(--page-zoom)), 4rem);
+  gap: 2rem clamp(2rem, calc(5vw / var(--page-zoom, 1)), 4rem);
   width: min(100% - 2rem, 1180px);
   margin-inline: auto;
 }
@@ -61,7 +61,7 @@
   justify-items: start;
   align-content: end;
   gap: 1.25rem;
-  padding-top: clamp(6rem, calc(11vw / var(--page-zoom)), 9rem);
+  padding-top: clamp(6rem, calc(11vw / var(--page-zoom, 1)), 9rem);
 }
 
 .ct-crumbs {
@@ -89,7 +89,7 @@
 
 .ct-hero__title {
   font-family: var(--ct-display);
-  font-size: clamp(2.5rem, 1.4rem + calc(3.2vw / var(--page-zoom)), 4.25rem);
+  font-size: clamp(2.5rem, 1.4rem + calc(3.2vw / var(--page-zoom, 1)), 4.25rem);
   font-weight: 800;
   line-height: 1.02;
   letter-spacing: -0.035em;
@@ -331,7 +331,7 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  font-size: clamp(1.6rem, calc(2.4vw / var(--page-zoom)), 2rem);
+  font-size: clamp(1.6rem, calc(2.4vw / var(--page-zoom, 1)), 2rem);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.01em;
@@ -395,7 +395,7 @@
 /* ---------- Form card ---------- */
 
 .ct-form {
-  padding: 0 1rem clamp(4rem, calc(8vw / var(--page-zoom)), 6rem);
+  padding: 0 1rem clamp(4rem, calc(8vw / var(--page-zoom, 1)), 6rem);
   background: var(--ct-mist);
   scroll-margin-top: 6rem;
 }
@@ -404,7 +404,7 @@
   position: relative;
   display: grid;
   max-width: 60rem;
-  margin: calc(clamp(9rem, calc(14vw / var(--page-zoom)), 12rem) * -1 + 2rem) auto 0;
+  margin: calc(clamp(9rem, calc(14vw / var(--page-zoom, 1)), 12rem) * -1 + 2rem) auto 0;
   perspective: 2000px;
 }
 
@@ -412,7 +412,7 @@
   position: relative;
   grid-area: 1 / 1;
   overflow: hidden;
-  padding: clamp(1.75rem, calc(4vw / var(--page-zoom)), 3rem);
+  padding: clamp(1.75rem, calc(4vw / var(--page-zoom, 1)), 3rem);
   border-radius: 28px;
   background: #fff;
   box-shadow: 0 40px 80px -30px rgb(42 18 56 / 0.35);
@@ -425,8 +425,8 @@
   content: "";
   display: block;
   height: 6px;
-  margin: calc(clamp(1.75rem, calc(4vw / var(--page-zoom)), 3rem) * -1) calc(clamp(1.75rem, calc(4vw / var(--page-zoom)), 3rem) * -1)
-    clamp(1.5rem, calc(3vw / var(--page-zoom)), 2.25rem);
+  margin: calc(clamp(1.75rem, calc(4vw / var(--page-zoom, 1)), 3rem) * -1) calc(clamp(1.75rem, calc(4vw / var(--page-zoom, 1)), 3rem) * -1)
+    clamp(1.5rem, calc(3vw / var(--page-zoom, 1)), 2.25rem);
   background: var(--ct-gradient);
 }
 
@@ -458,7 +458,7 @@
 .ct-card__title {
   margin-bottom: 1.75rem;
   font-family: var(--ct-display);
-  font-size: clamp(1.75rem, 1.2rem + calc(1.8vw / var(--page-zoom)), 2.5rem);
+  font-size: clamp(1.75rem, 1.2rem + calc(1.8vw / var(--page-zoom, 1)), 2.5rem);
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.03em;
@@ -482,7 +482,7 @@
 .ct-card__done {
   max-width: 22ch;
   font-family: var(--ct-display);
-  font-size: clamp(1.5rem, 1.2rem + calc(1vw / var(--page-zoom)), 2rem);
+  font-size: clamp(1.5rem, 1.2rem + calc(1vw / var(--page-zoom, 1)), 2rem);
   font-weight: 800;
   line-height: 1.2;
 }
@@ -524,7 +524,7 @@
 .ct-letter__line {
   color: var(--ct-ink);
   font-family: var(--ct-display);
-  font-size: clamp(1.3rem, 0.95rem + calc(1.3vw / var(--page-zoom)), 2rem);
+  font-size: clamp(1.3rem, 0.95rem + calc(1.3vw / var(--page-zoom, 1)), 2rem);
   font-weight: 700;
   line-height: 1.75;
   letter-spacing: -0.02em;
@@ -742,8 +742,8 @@ textarea.ct-blank__input {
 @media (max-width: 600px) {
   .ct-topics {
     flex-wrap: nowrap;
-    margin-inline: calc(clamp(1.75rem, calc(4vw / var(--page-zoom)), 3rem) * -1);
-    padding-inline: clamp(1.75rem, calc(4vw / var(--page-zoom)), 3rem);
+    margin-inline: calc(clamp(1.75rem, calc(4vw / var(--page-zoom, 1)), 3rem) * -1);
+    padding-inline: clamp(1.75rem, calc(4vw / var(--page-zoom, 1)), 3rem);
     overflow-x: auto;
     scrollbar-width: none;
   }
