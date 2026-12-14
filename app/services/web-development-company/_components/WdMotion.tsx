@@ -103,8 +103,10 @@ export function WdMotion() {
       root.querySelectorAll<HTMLElement>("[data-spot]").forEach((el) => {
         const on = (e: PointerEvent) => {
           const b = el.getBoundingClientRect();
-          el.style.setProperty("--mx", `${e.clientX - b.left}px`);
-          el.style.setProperty("--my", `${e.clientY - b.top}px`);
+          // Measured in zoomed pixels on big screens (--page-zoom); set in CSS pixels.
+          const zoom = el.offsetWidth > 0 ? b.width / el.offsetWidth : 1;
+          el.style.setProperty("--mx", `${(e.clientX - b.left) / zoom}px`);
+          el.style.setProperty("--my", `${(e.clientY - b.top) / zoom}px`);
         };
         el.addEventListener("pointermove", on);
         cleanups.push(() => el.removeEventListener("pointermove", on));

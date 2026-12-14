@@ -61,15 +61,21 @@ export function useHangingHandset(parts: Parts, prefersReducedMotion: boolean) {
     if (!svg || !canvas || !box) return;
     const svgBox = svg.getBoundingClientRect();
     const parentBox = box.getBoundingClientRect();
+    // On big screens the page is zoomed (globals.css, --page-zoom). Measured
+    // boxes may then come back in zoomed pixels while the canvas is placed in
+    // CSS pixels, so the handset would drift off the cord: undo the zoom.
+    const zoom = box.clientWidth > 0 ? parentBox.width / box.clientWidth : 1;
+    const svgWidth = svgBox.width / zoom;
+    const svgHeight = svgBox.height / zoom;
     // The viewBox is fitted into the box ("meet"), centred.
-    const unit = Math.min(svgBox.width / 300, svgBox.height / 560);
-    const offsetX = (svgBox.width - 300 * unit) / 2;
-    const offsetY = (svgBox.height - 560 * unit) / 2;
+    const unit = Math.min(svgWidth / 300, svgHeight / 560);
+    const offsetX = (svgWidth - 300 * unit) / 2;
+    const offsetY = (svgHeight - 560 * unit) / 2;
     const width = HANDSET_SIZE.width * unit;
     canvas.style.setProperty("width", `${width}px`);
     canvas.style.setProperty("height", `${HANDSET_SIZE.height * unit}px`);
-    const left = svgBox.left - parentBox.left + offsetX + x * unit - width / 2;
-    const top = svgBox.top - parentBox.top + offsetY + y * unit;
+    const left = (svgBox.left - parentBox.left) / zoom + offsetX + x * unit - width / 2;
+    const top = (svgBox.top - parentBox.top) / zoom + offsetY + y * unit;
     canvas.style.setProperty("transform", `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px) rotate(${turn}deg)`);
   };
 
