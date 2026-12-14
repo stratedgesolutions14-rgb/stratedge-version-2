@@ -1,5 +1,4 @@
 import { AboutCompanySection } from "@/components/sections/AboutCompanySection";
-import { TestimonialsSection } from "@/app/about/_components/TestimonialsSection";
 import { ClientsSection } from "@/components/sections/ClientsSection";
 import { PageBreadcrumbHero } from "@/components/ui/PageBreadcrumbHero";
 import type { Metadata } from "next";
@@ -23,7 +22,6 @@ export default function AboutPage() {
       />
       <AboutCompanySection />
       <ClientsSection />
-      <TestimonialsSection />
     </>
   );
 }
