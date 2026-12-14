@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { PhoneCall, Rocket, ShieldCheck } from "lucide-react";
+import { Rocket, ShieldCheck } from "lucide-react";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/Tabs";
 
@@ -139,16 +139,6 @@ export function AboutCompanySectionClient({
                   {primaryCtaLabel}
                 </span>
               </Link>
-              <Link href="tel:+918056747883" className="inline-flex items-center gap-3 text-[#2f2f3c]">
-                <span className="inline-flex size-10 items-center justify-center rounded-full [background:var(--primary-gradient)] text-white">
-                  <PhoneCall className="size-4" />
-                </span>
-                <span className="text-sm font-semibold leading-tight">
-                  <span className="block text-[11px] font-medium uppercase text-[#767683]">Call us now</span>
-                  +91 8056747883
-                </span>
-              </Link>
-         
             </div>
           </div>
         </div>

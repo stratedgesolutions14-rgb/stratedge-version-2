@@ -1,10 +1,18 @@
-import type { ContactFormInput, Office } from "@/types/contact.types";
+import type { ContactFormInput } from "@/types/contact.types";
 
 export type ContactHeroContent = {
   title: string;
   lead: string;
   email: string;
-  offices: Office[];
+  lines: ContactCallLine[];
+};
+
+/** One number to ring. An office with several numbers gets one line each ("UAE 1", "UAE 2"). */
+export type ContactCallLine = {
+  name: string;
+  city: string;
+  tel: string;
+  label: string;
 };
 
 /** SVG paths of the coiled cord: the strands facing us and the ones behind. */

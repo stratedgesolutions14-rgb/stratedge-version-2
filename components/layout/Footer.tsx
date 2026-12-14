@@ -65,16 +65,18 @@ export function Footer() {
           <div>
             <h2 className="site-footer__heading">Contact</h2>
             <div className="site-footer__contact">
-              {getOffices().map((p) => (
-                <p key={p.tel}>
+              {getOffices().map((office) => (
+                <p key={office.city}>
                   <span className="site-footer__icon">
                     <PhoneCall aria-hidden />
                   </span>
                   <span className="flex flex-col leading-snug">
-                    <span className="site-footer__city">{p.city}</span>
-                    <Link href={`tel:${p.tel}`} className="site-footer__plain">
-                      {p.label}
-                    </Link>
+                    <span className="site-footer__city">{office.city}</span>
+                    {office.phones.map((phone) => (
+                      <Link key={phone.tel} href={`tel:${phone.tel}`} className="site-footer__plain">
+                        {phone.label}
+                      </Link>
+                    ))}
                   </span>
                 </p>
               ))}

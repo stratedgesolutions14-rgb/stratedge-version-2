@@ -1,4 +1,4 @@
-import type { Founder, CrewMember } from "@/app/our-team/_types/ourTeam.types";
+import type { Founder } from "@/app/our-team/_types/ourTeam.types";
 
 
 export const founders: Founder[] = [
@@ -23,9 +23,6 @@ export const founders: Founder[] = [
     email: "kathrinerosina@stratedgesolutions.in",
   },
 ];
-
-/** Exactly 10 seats. Fill in name / role / image as each member is introduced. */
-export const crew: CrewMember[] = Array.from({ length: 10 }, () => ({ name: "", role: "", image: "" }));
 
 /** Services shown in the hero marquee. */
 export const teamServices = [

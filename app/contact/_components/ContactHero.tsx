@@ -50,7 +50,7 @@ export function ContactHero({ content }: ContactHeroProps) {
               Pick an office to ring
             </p>
             <ul className="ct-offices" aria-label="Call an office">
-              {content.offices.map((item) => (
+              {content.lines.map((item) => (
                 <li key={item.tel}>
                   <a href={`tel:${item.tel}`} className="ct-office">
                     <span className="ct-office__bars" aria-hidden="true">
@@ -58,7 +58,7 @@ export function ContactHero({ content }: ContactHeroProps) {
                       <i />
                       <i />
                     </span>
-                    <span className="ct-office__city">{item.city}</span>
+                    <span className="ct-office__city">{item.name}</span>
                     <span className="ct-office__number">
                       <small aria-hidden="true">Calling {item.city}</small>
                       <span className="ct-office__digits">{item.label}</span>
