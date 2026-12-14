@@ -89,8 +89,10 @@ export function PanelWall({ items }: { items: Item[] }) {
     if (!el || reduce || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const move = (e: PointerEvent) => {
       const b = el.getBoundingClientRect();
-      el.style.setProperty("--mx", `${e.clientX - b.left}px`);
-      el.style.setProperty("--my", `${e.clientY - b.top}px`);
+      // Measured in zoomed pixels on big screens (--page-zoom); set in CSS pixels.
+      const zoom = el.offsetWidth > 0 ? b.width / el.offsetWidth : 1;
+      el.style.setProperty("--mx", `${(e.clientX - b.left) / zoom}px`);
+      el.style.setProperty("--my", `${(e.clientY - b.top) / zoom}px`);
     };
     el.addEventListener("pointermove", move);
     return () => el.removeEventListener("pointermove", move);
